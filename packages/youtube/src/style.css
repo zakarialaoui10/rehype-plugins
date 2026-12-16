@@ -1,0 +1,6 @@
+.rehype-youtube > lite-youtube {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
