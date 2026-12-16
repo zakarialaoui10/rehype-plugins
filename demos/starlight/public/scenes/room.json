@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "version": 4.7,
+    "type": "Object",
+    "generator": "Object3D.toJSON"
+  },
+  "geometries": [
+    {
+      "uuid": "room-box-geometry",
+      "type": "BoxGeometry",
+      "width": 1,
+      "height": 1,
+      "depth": 1
+    }
+  ],
+  "materials": [
+    {
+      "uuid": "room-box-material",
+      "type": "MeshStandardMaterial",
+      "color": 16750848,
+      "roughness": 0.6
+    }
+  ],
+  "object": {
+    "uuid": "room-scene",
+    "type": "Scene",
+    "children": [
+      {
+        "uuid": "room-box",
+        "type": "Mesh",
+        "geometry": "room-box-geometry",
+        "material": "room-box-material"
+      }
+    ]
+  }
+}

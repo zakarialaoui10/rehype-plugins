@@ -8,6 +8,7 @@ A collection of [rehype](https://github.com/rehypejs/rehype) plugins for embeddi
 |-|-|
 |`rehype-mind-elixir` | Embed interactive **Mind Elixir** mind maps in Markdown.|
 |`rehype-excalidraw` | Embed interactive **Excalidraw** scenes in Markdown.|
+|`rehype-three` | Embed interactive **Three.js** scenes in Markdown.|
 
 > More plugins are planned for diagrams, visualizations, 3D scenes, and other interactive content.
 

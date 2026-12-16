@@ -1,0 +1,20 @@
+{
+  "name": "starlight",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.1",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.3.6",
+    "rehype-excalidraw": "workspace:*",
+    "rehype-three": "workspace:*",
+    "sharp": "^0.35.3"
+  }
+}

@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "docs/"
+  - "demos/*"
 
 allowBuilds:
   esbuild: false
@@ -14,7 +15,7 @@ catalog:
   vite: ^8.2.1
   acorn: ^8.18.0
   "@rollup/pluginutils": ^5.4.0
-  unified: latest
+  unified: ^11.0.5
   remark-parse: latest
   remark-rehype: latest
   vitest: latest

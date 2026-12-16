@@ -1,4 +1,4 @@
-@import "@excalidraw/excalidraw/index.css";
+@import "https://esm.sh/@excalidraw/excalidraw@0.18.1/dist/prod/index.css";
 
 .rehype-excalidraw {
   width: 100%;
