@@ -306,6 +306,15 @@ importers:
       rehype-mind-elixir:
         specifier: workspace:*
         version: link:../packages/mind-elixir
+      rehype-pdf:
+        specifier: workspace:*
+        version: link:../packages/pdf
+      rehype-three:
+        specifier: workspace:*
+        version: link:../packages/three
+      rehype-youtube:
+        specifier: workspace:*
+        version: link:../packages/youtube
       sharp:
         specifier: ^0.35.3
         version: 0.35.5(@types/node@24.19.1)

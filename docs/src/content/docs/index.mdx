@@ -1,16 +1,17 @@
 ---
-title: Zikojs rehype plugins
+title: ZikoJS Rehype Plugins
 description: A collection of rehype plugins for embedding interactive and structured content in Markdown, built on top of ZikoJS.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
+template: splash
 hero:
   tagline: A collection of rehype plugins for embedding interactive and structured content in Markdown, built on top of ZikoJS.
   image:
-    file: https://avatars.githubusercontent.com/u/199463649?s=400&u=3f2feae9f8ffdbeb63b625ecd56c58e2eb65a4a8&v=4
+    file: ../../assets/houston.webp
+    alt: Houston, the Astro mascot
   actions:
-    - text: Mind Elixir Guide
-      link: /guides/mind-elixir/
+    - text: YouTube guide
+      link: /guides/youtube/
       icon: right-arrow
-    - text: Visit Github repo 
+    - text: Visit GitHub repo
       link: https://github.com/zakarialaoui10/rehype-plugins
       icon: external
       variant: minimal
@@ -18,14 +19,19 @@ hero:
 
 
 
-import { LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 ## Plugins
 
-<LinkCard title="Mind Elixir" href="/guides/mind-elixir/" />
+<CardGrid>
+  <LinkCard title="Mind Elixir" href="/guides/mind-elixir/" />
+  <LinkCard title="Three.js" href="/guides/three/" />
+  <LinkCard title="PDF" href="/guides/pdf/" />
+  <LinkCard title="YouTube" href="/guides/youtube/" />
+</CardGrid>
 
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 
 ## Features
 
