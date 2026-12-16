@@ -1,0 +1,37 @@
+---
+title: Syntax & Options
+description: Embed YouTube videos by ID or URL and configure playback.
+sidebar:
+  order: 3
+---
+
+## Embed by video ID
+
+Use an 11-character YouTube video ID:
+
+```youtube
+id: 543SX_IXbjY
+autoplay: false
+```
+
+## Embed by URL
+
+Supported YouTube watch, short, embed, live, or `youtu.be` URLs can be used instead:
+
+```youtube
+url: https://www.youtube.com/watch?v=543SX_IXbjY
+```
+
+## Options
+
+| Field | Required | Default | Description |
+| --- | --- | --- | --- |
+| `id` | One of `id` or `url` | — | YouTube video ID. |
+| `url` | One of `id` or `url` | — | Supported YouTube video URL. |
+| `poster` | No | YouTube thumbnail | Poster image URL. |
+| `autoplay` | No | `false` | Activate playback immediately. Browser policies may require muted playback or interaction. |
+| `starts` | No | Beginning | Start time in integer seconds. |
+| `end` | No | Video end | End time in integer seconds; must be greater than `starts` when both are set. |
+| `muted` | No | `false` | Mute playback. |
+
+`autoplay` and `muted` accept `true` or `false`. `starts` and `end` accept non-negative integer seconds.

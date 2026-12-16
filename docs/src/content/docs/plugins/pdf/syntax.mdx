@@ -1,0 +1,20 @@
+---
+title: Syntax & Options
+description: Embed a PDF and configure its URL and dimensions.
+sidebar:
+  order: 3
+---
+
+Add a `pdf` fenced code block with the PDF URL and optional dimensions:
+
+````md
+```pdf
+url: /pdf/guide.pdf
+width: 100%
+height: 700px
+```
+````
+
+`url` is required. `width` and `height` default to `100%` and `700px`. Dimensions accept positive CSS lengths such as `800px`, `80%`, or `70vh`; unitless numbers are interpreted as pixels.
+
+The browser's built-in PDF viewer controls the final appearance and available controls.

@@ -1,0 +1,20 @@
+---
+title: Overview
+description: Render interactive Three.js scenes in Markdown with rehype-three.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+`rehype-three` embeds a Three.js scene from inline data or a URL to JSON.
+
+Use it to add small interactive 3D scenes to Markdown content without writing a separate page component. Supply Three.js `Object3D.toJSON()` data directly, or reference a JSON scene file:
+
+````md
+```three
+/scenes/room.json
+```
+````
+
+Inline data is parsed as JSON-like data, not executed as JavaScript. For remote scene files, the host must allow browser access through CORS. The plugin can load its client from a CDN or bundle it locally in Astro.
+
+Continue with [installation and setup](./installation/) for framework configuration, then see [syntax and examples](./syntax/) for inline scenes and file URLs.

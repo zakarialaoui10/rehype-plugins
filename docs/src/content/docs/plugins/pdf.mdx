@@ -1,0 +1,23 @@
+---
+title: Overview
+description: Display PDFs with the browser's built-in viewer using rehype-pdf.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+`rehype-pdf` embeds PDFs in an iframe and uses the browser's built-in PDF viewer.
+
+Write a `pdf` fenced block where the document should appear:
+
+````md
+```pdf
+url: /documents/handbook.pdf
+width: 100%
+height: 700px
+```
+````
+
+The plugin creates a regular iframe, so it needs no client-side JavaScript or third-party viewer. Keep PDFs in your site's public assets or provide an absolute URL. The browser controls the viewer UI.
+
+Use the URL and optional dimensions to place a document inline in articles, reference pages, or tutorials. See the [syntax and options](./syntax/) for accepted values.
+

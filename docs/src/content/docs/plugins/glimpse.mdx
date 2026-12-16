@@ -1,0 +1,20 @@
+---
+title: Overview
+description: Add an interactive Glimpse component to a Markdown page with rehype-glimpse.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+`rehype-glimpse` turns a `glimpse` fenced code block into an interactive component powered by Zextra.
+
+The block contains YAML configuration for the component. For example, set its label in Markdown:
+
+````md
+```glimpse
+label: Explore
+```
+````
+
+During Rehype processing, the configuration is attached to a placeholder element. The browser then loads the Glimpse stylesheet and component from a CDN and mounts it in that spot. As a result, pages using Glimpse need an internet connection when they render.
+
+Use the [installation and setup](./installation/) instructions to register the plugin in your Markdown pipeline. The [syntax and options](./syntax/) page explains the YAML block format.

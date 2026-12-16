@@ -40,16 +40,48 @@ export default defineConfig({
     ],
 
     sidebar: [
+      { label: 'Overview', link: '/' },
       {
-        label: 'Guides',
+        label: 'Plugins',
         items: [
+          { label: 'Catalog', link: '/plugins/' },
           {
-            autogenerate: {
-              directory: 'guides',
-            },
+            label: 'Mind Elixir',
+            items: [
+              { label: 'Overview', link: '/plugins/mind-elixir/' },
+              { autogenerate: { directory: 'plugins/mind-elixir' } },
+            ],
+          },
+          {
+            label: 'PDF',
+            items: [
+              { label: 'Overview', link: '/plugins/pdf/' },
+              { autogenerate: { directory: 'plugins/pdf' } },
+            ],
+          },
+          {
+            label: 'Three.js',
+            items: [
+              { label: 'Overview', link: '/plugins/three/' },
+              { autogenerate: { directory: 'plugins/three' } },
+            ],
+          },
+          {
+            label: 'YouTube',
+            items: [
+              { label: 'Overview', link: '/plugins/youtube/' },
+              { autogenerate: { directory: 'plugins/youtube' } },
+            ],
+          },
+          {
+            label: 'Glimpse',
+            items: [
+              { label: 'Overview', link: '/plugins/glimpse/' },
+              { autogenerate: { directory: 'plugins/glimpse' } },
+            ],
           },
         ],
-      }
+      },
     ],
   }), rehypeThreeAstro, rehypeYoutubeAstro],
 });

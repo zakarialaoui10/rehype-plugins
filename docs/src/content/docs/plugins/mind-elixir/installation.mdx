@@ -6,36 +6,13 @@ sidebar:
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { PackageManagers } from 'starlight-package-managers';
 
 ## Installation
 
-Install `rehype-mind-elixir` using your preferred package manager.
+Install `rehype-mind-elixir` using your preferred package manager:
 
-<Tabs>
-  <TabItem label="npm">
-
-```bash
-npm install rehype-mind-elixir
-```
-
-  </TabItem>
-
-  <TabItem label="Yarn">
-
-```bash
-yarn add rehype-mind-elixir
-```
-
-  </TabItem>
-
-  <TabItem label="pnpm">
-
-```bash
-pnpm add rehype-mind-elixir
-```
-
-  </TabItem>
-</Tabs>
+<PackageManagers pkg="rehype-mind-elixir" />
 
 ## Runtime setup
 
@@ -243,11 +220,11 @@ Configure the plugin through `gatsby-plugin-mdx`.
   <TabItem label="CDN">
 
 ```js
-// gatsby-config.js
+// gatsby-config.mjs
 
-const rehypeMindElixir = require('rehype-mind-elixir');
+import rehypeMindElixir from 'rehype-mind-elixir';
 
-module.exports = {
+export default {
   plugins: [
     {
       resolve: 'gatsby-plugin-mdx',
@@ -270,11 +247,11 @@ No manual imports are required.
   <TabItem label="Local">
 
 ```js
-// gatsby-config.js
+// gatsby-config.mjs
 
-const rehypeMindElixir = require('rehype-mind-elixir');
+import rehypeMindElixir from 'rehype-mind-elixir';
 
-module.exports = {
+export default {
   plugins: [
     {
       resolve: 'gatsby-plugin-mdx',
@@ -383,4 +360,4 @@ When using Unified directly, `rehype-mind-elixir` should run after `remark-rehyp
 | Bundled by application       | No             | Yes             |
 | Internet required at runtime | Yes            | No              |
 
-See [Configuration](/configuration/) for the complete `useCdn` documentation and other plugin options.
+See [Configuration](../configuration/) for the complete `useCdn` documentation and other plugin options.

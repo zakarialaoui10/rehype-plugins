@@ -1,0 +1,47 @@
+---
+title: Installation & Setup
+description: Install rehype-glimpse and configure it for Astro or Unified.
+sidebar:
+  order: 2
+---
+
+import { PackageManagers } from 'starlight-package-managers';
+
+## Install
+
+<PackageManagers pkg="rehype-glimpse" />
+
+## Astro
+
+Register `rehype-glimpse` in Astro's Rehype pipeline:
+
+```js
+import { defineConfig } from 'astro/config';
+import rehypeGlimpse from 'rehype-glimpse';
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [rehypeGlimpse],
+  },
+});
+```
+
+## Unified
+
+Run the plugin after converting Markdown to HAST:
+
+```js
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkRehype from 'remark-rehype';
+import rehypeGlimpse from 'rehype-glimpse';
+import rehypeStringify from 'rehype-stringify';
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkRehype)
+  .use(rehypeGlimpse)
+  .use(rehypeStringify);
+```
+
+The plugin loads the Glimpse stylesheet and client module from a CDN by default, so the page needs an internet connection to render the component.
