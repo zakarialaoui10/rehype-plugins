@@ -1,0 +1,51 @@
+{
+  "name": "rehype-gist",
+  "version": "0.1.0",
+  "description": "A rehype plugin for embedding GitHub Gists in Markdown.",
+  "keywords": [
+    "gist",
+    "github",
+    "rehype",
+    "unified",
+    "markdown",
+    "embed"
+  ],
+  "homepage": "https://github.com/zakarialaoui10/rehype-plugins#rehype-plugins",
+  "bugs": {
+    "url": "https://github.com/zakarialaoui10/rehype-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakarialaoui10/rehype-plugins.git",
+    "directory": "packages/gist"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "types": "./src/index.d.ts"
+    },
+    "./rehype": {
+      "import": "./src/rehype.js"
+    }
+  },
+  "license": "MIT",
+  "author": "Zakaria Elalaoui",
+  "type": "module",
+  "dependencies": {
+    "@types/hast": "^3.0.4",
+    "hast-util-to-string": "catalog:",
+    "unist-util-visit": "catalog:"
+  },
+  "devDependencies": {
+    "remark-parse": "catalog:",
+    "remark-rehype": "catalog:",
+    "unified": "catalog:",
+    "vitest": "catalog:"
+  },
+  "scripts": {
+    "test": "vitest"
+  }
+}

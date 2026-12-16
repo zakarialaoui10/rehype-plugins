@@ -74,6 +74,13 @@ export default defineConfig({
             ],
           },
           {
+            label: 'Gist',
+            items: [
+              { label: 'Overview', link: '/plugins/gist/' },
+              { autogenerate: { directory: 'plugins/gist' } },
+            ],
+          },
+          {
             label: 'Glimpse',
             items: [
               { label: 'Overview', link: '/plugins/glimpse/' },

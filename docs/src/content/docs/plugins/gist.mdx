@@ -1,0 +1,15 @@
+---
+title: Overview
+description: Embed public GitHub Gists in Markdown with rehype-gist.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+`rehype-gist` turns a `gist` fenced code block into a lazy-loaded iframe that displays a public GitHub Gist. The embed is hosted on GitHub, isolated from the host page, and does not inject scripts into your site.
+
+Use the full Gist URL for the whole Gist, or specify a `file` to show one file. The iframe height can be customized; it defaults to `400px`.
+
+<CardGrid>
+  <LinkCard title="Installation & Setup" href="/plugins/gist/installation/" />
+  <LinkCard title="Syntax & Options" href="/plugins/gist/syntax/" />
+</CardGrid>
