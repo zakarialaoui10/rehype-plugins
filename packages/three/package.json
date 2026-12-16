@@ -45,7 +45,8 @@
     "hast-util-to-string": "catalog:",
     "json5": "^2.2.3",
     "three": "0.180.0",
-    "unist-util-visit": "catalog:"
+    "unist-util-visit": "catalog:",
+    "ziko": "catalog:"
   },
   "devDependencies": {
     "remark-rehype": "catalog:",

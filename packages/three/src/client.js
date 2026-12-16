@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { tags } from "ziko/dom";
 
 const readSceneData = async (element) => {
   if (element.dataset.threeScene) {
@@ -68,36 +69,62 @@ const createScene = (data) => {
 };
 
 const mountScene = async (element) => {
-  const sceneData = await readSceneData(element);
-  const { scene, camera, center } = createScene(sceneData);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.domElement.style.display = "block";
-  renderer.domElement.style.width = "100%";
-  renderer.domElement.style.height = "100%";
-  element.replaceChildren(renderer.domElement);
+  const viewport = tags
+    .div({
+      style: {
+        width: "100%",
+        height: "100%",
+      },
+    })
+    .mount(element);
 
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.copy(center);
-  controls.addEventListener("change", () => renderer.render(scene, camera));
+  try {
+    const sceneData = await readSceneData(element);
+    const { scene, camera, center } = createScene(sceneData);
+    const canvas = tags.canvas({
+      style: {
+        display: "block",
+        width: "100%",
+        height: "100%",
+      },
+    });
+    viewport.append(canvas);
 
-  const resize = () => {
-    const { width, height } = element.getBoundingClientRect();
-    if (!width || !height) return;
-    renderer.setSize(width, height, false);
-    if (camera.isPerspectiveCamera) {
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+    const renderer = new THREE.WebGLRenderer({
+      canvas: canvas.element,
+      antialias: true,
+      alpha: true,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const controls = new OrbitControls(camera, canvas.element);
+    controls.target.copy(center);
+    controls.addEventListener("change", () => renderer.render(scene, camera));
+
+    const resize = () => {
+      const { width, height } = element.getBoundingClientRect();
+      if (!width || !height) return;
+      renderer.setSize(width, height, false);
+      if (camera.isPerspectiveCamera) {
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      }
+      renderer.render(scene, camera);
+    };
+
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(resize).observe(element);
+    } else {
+      window.addEventListener("resize", resize);
     }
-    renderer.render(scene, camera);
-  };
-
-  if (typeof ResizeObserver === "function") {
-    new ResizeObserver(resize).observe(element);
-  } else {
-    window.addEventListener("resize", resize);
+    resize();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    viewport.clear().append(
+      tags.p({ role: "alert" }, `Unable to render Three.js scene: ${message}`),
+    );
+    throw error;
   }
-  resize();
 };
 
 const initThreeScenes = () => {
@@ -112,9 +139,6 @@ const initThreeScenes = () => {
       })
       .catch((error) => {
         delete element.dataset.loading;
-        const message =
-          error instanceof Error ? error.message : String(error);
-        element.textContent = `Unable to render Three.js scene: ${message}`;
         console.error("rehype-three failed to render a scene.", error);
       });
   });
