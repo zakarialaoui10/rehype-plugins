@@ -54,9 +54,10 @@ describe("rehypeExcalidraw", () => {
     ).toThrow(/elements array/);
   });
 
-  it("injects CDN assets once for multiple scenes", () => {
+  it("injects one CDN client for multiple scenes without a React stylesheet", () => {
     const tree = processMarkdown(
       `\`\`\`excalidraw\n${scene}\n\`\`\`\n\n\`\`\`excalidraw\n${scene}\n\`\`\``,
+      { useCdn: true },
     );
 
     expect(getScenes(tree)).toHaveLength(2);
@@ -69,14 +70,8 @@ describe("rehypeExcalidraw", () => {
       ),
     ).toHaveLength(1);
     expect(
-      tree.children.filter(
-        (node) =>
-          node.type === "element" &&
-          node.tagName === "link" &&
-          node.properties.href ===
-            "https://esm.sh/@excalidraw/excalidraw@0.18.1/index.css",
-      ),
-    ).toHaveLength(1);
+      tree.children.some((node) => node.type === "element" && node.tagName === "link"),
+    ).toBe(false);
   });
 
   it("omits CDN assets when useCdn is false", () => {
@@ -89,6 +84,19 @@ describe("rehypeExcalidraw", () => {
         (node) =>
           node.type === "element" &&
           (node.tagName === "script" || node.tagName === "link"),
+      ),
+    ).toBe(false);
+  });
+
+  it("does not inject an outdated CDN client by default", () => {
+    const tree = processMarkdown(`\`\`\`excalidraw\n${scene}\n\`\`\``);
+
+    expect(
+      tree.children.some(
+        (node) =>
+          node.type === "element" &&
+          node.tagName === "script" &&
+          node.properties.src === "https://esm.sh/rehype-excalidraw@latest/client",
       ),
     ).toBe(false);
   });

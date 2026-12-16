@@ -1,7 +1,7 @@
 {
   "name": "rehype-excalidraw",
   "version": "0.1.0",
-  "description": "A rehype plugin for embedding Excalidraw scenes in Markdown.",
+  "description": "A rehype plugin for rendering Excalidraw scenes as SVG in Markdown.",
   "keywords": [
     "excalidraw",
     "rehype",
@@ -28,6 +28,9 @@
     },
     "./client": {
       "import": "./src/client.js"
+    },
+    "./astro": {
+      "import": "./src/astro.js"
     },
     "./rehype": {
       "import": "./src/rehype.js"

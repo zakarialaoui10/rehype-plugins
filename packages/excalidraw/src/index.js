@@ -1,14 +1,12 @@
 import { visit, SKIP } from "unist-util-visit";
 import { toString } from "hast-util-to-string";
 
-const rehypeExcalidraw = ({ useCdn = true } = {}) => {
+const rehypeExcalidraw = ({ useCdn = false } = {}) => {
   return function transformer(tree) {
     let hasExcalidraw = false;
-    let headNode = null;
     let bodyNode = null;
 
     visit(tree, "element", (node, index, parent) => {
-      if (node.tagName === "head") headNode = node;
       if (node.tagName === "body") bodyNode = node;
 
       if (node.tagName !== "pre" || !node.children?.length) {
@@ -53,16 +51,6 @@ const rehypeExcalidraw = ({ useCdn = true } = {}) => {
 
     if (!hasExcalidraw || !useCdn) return;
 
-    const styleNode = {
-      type: "element",
-      tagName: "link",
-      properties: {
-        rel: "stylesheet",
-        href: "https://esm.sh/@excalidraw/excalidraw@0.18.1/index.css",
-      },
-      children: [],
-    };
-
     const scriptNode = {
       type: "element",
       tagName: "script",
@@ -73,9 +61,6 @@ const rehypeExcalidraw = ({ useCdn = true } = {}) => {
       },
       children: [],
     };
-
-    if (headNode) headNode.children.push(styleNode);
-    else tree.children.unshift(styleNode);
 
     if (bodyNode) bodyNode.children.push(scriptNode);
     else tree.children.push(scriptNode);
