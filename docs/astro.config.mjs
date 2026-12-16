@@ -10,7 +10,15 @@ import vercel from '@astrojs/vercel';
 import starlightThemeMdbook from 'starlight-theme-mdbook';
 
 
+import zikojs from '@zikojs/astro';
+
+
 export default defineConfig({
+  vite: {
+    resolve: {
+      noExternal: ['@zikojs/notebook'],
+    },
+  },
   markdown: {
     processor: unified({
       rehypePlugins: [
@@ -20,30 +28,28 @@ export default defineConfig({
     }),
   },
   adapter: vercel(),
-  integrations: [
-    starlight({
-      title: 'Rehype plugins',
-      plugins: [starlightThemeMdbook()],
-      social: [
-        {
-          icon: 'github',
-          label: 'GitHub',
-          href: 'https://github.com/zakarialaoui10/remark-plugins',
-        },
-      ],
+  integrations: [starlight({
+    title: 'Rehype plugins',
+    // plugins: [starlightThemeMdbook()],
+    social: [
+      {
+        icon: 'github',
+        label: 'GitHub',
+        href: 'https://github.com/zakarialaoui10/remark-plugins',
+      },
+    ],
 
-      sidebar: [
-		{
-          label: 'Guides',
-          items: [
-            {
-              autogenerate: {
-                directory: 'guides',
-              },
+    sidebar: [
+      {
+        label: 'Guides',
+        items: [
+          {
+            autogenerate: {
+              directory: 'guides',
             },
-          ],
-        }
-      ],
-    }),
-  ],
+          },
+        ],
+      }
+    ],
+  }), zikojs()],
 });
