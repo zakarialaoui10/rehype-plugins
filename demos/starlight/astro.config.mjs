@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { unified } from '@astrojs/markdown-remark';
 import rehypeExcalidrw from 'rehype-excalidraw'
+import rehypePdf from 'rehype-pdf';
 import rehypeThree from 'rehype-three';
 import rehypeThreeAstro from 'rehype-three/astro';
 
@@ -12,6 +13,7 @@ export default defineConfig({
     processor: unified({
 		rehypePlugins: [
 			rehypeExcalidrw,
+			rehypePdf,
 			[rehypeThree, { useCdn: false }],
 			// [rehypeMindElixir, { useCdn: true }],
 			// rehypeGlimpse,
@@ -29,6 +31,7 @@ export default defineConfig({
 					items: [
 						// Each item here is one entry in the navigation menu.
 						{ label: 'Example Guide', slug: 'guides/example' },
+						{ label: 'PDF embed', slug: 'pdf' },
 						{ label: 'Three.js scenes', slug: 'three' },
 					],
 				},

@@ -267,6 +267,9 @@ importers:
       rehype-excalidraw:
         specifier: workspace:*
         version: link:../../packages/excalidraw
+      rehype-pdf:
+        specifier: workspace:*
+        version: link:../../packages/pdf
       rehype-three:
         specifier: workspace:*
         version: link:../../packages/three
@@ -384,6 +387,28 @@ importers:
       ziko:
         specifier: 'catalog:'
         version: 2.0.0-rc.16
+    devDependencies:
+      remark-rehype:
+        specifier: 'catalog:'
+        version: 11.1.2
+      unified:
+        specifier: 'catalog:'
+        version: 11.0.5
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.1)(jsdom@30.1.1)(vite@8.4.4(@types/node@24.19.1)(esbuild@0.28.2)(yaml@2.9.1))
+
+  packages/pdf:
+    dependencies:
+      '@types/hast':
+        specifier: ^3.0.4
+        version: 3.0.5
+      hast-util-to-string:
+        specifier: 'catalog:'
+        version: 3.0.1
+      unist-util-visit:
+        specifier: 'catalog:'
+        version: 5.2.0
     devDependencies:
       remark-rehype:
         specifier: 'catalog:'
