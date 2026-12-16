@@ -5,25 +5,25 @@ import { unified } from '@astrojs/markdown-remark';
 
 import rehypeMindElixir from 'rehype-mind-elixir';
 import rehypeGlimpse from 'rehype-glimpse';
+import rehypePdf from 'rehype-pdf';
+import rehypeThree from 'rehype-three';
+import rehypeThreeAstro from 'rehype-three/astro';
+import rehypeYoutube from 'rehype-youtube';
+import rehypeYoutubeAstro from 'rehype-youtube/astro';
 
 import vercel from '@astrojs/vercel';
 import starlightThemeMdbook from 'starlight-theme-mdbook';
 
 
-import zikojs from '@zikojs/astro';
-
-
 export default defineConfig({
-  vite: {
-    resolve: {
-      noExternal: ['@zikojs/notebook'],
-    },
-  },
   markdown: {
     processor: unified({
       rehypePlugins: [
         [rehypeMindElixir, { useCdn: true }],
         rehypeGlimpse,
+        rehypePdf,
+        [rehypeThree, { useCdn: false }],
+        [rehypeYoutube, { useCdn: false }],
       ],
     }),
   },
@@ -51,5 +51,5 @@ export default defineConfig({
         ],
       }
     ],
-  }), zikojs()],
+  }), rehypeThreeAstro, rehypeYoutubeAstro],
 });
