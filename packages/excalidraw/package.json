@@ -1,0 +1,58 @@
+{
+  "name": "rehype-excalidraw",
+  "version": "1.0.0",
+  "description": "A rehype plugin for embedding Excalidraw scenes in Markdown.",
+  "keywords": [
+    "excalidraw",
+    "rehype",
+    "unified",
+    "markdown",
+    "diagram"
+  ],
+  "homepage": "https://github.com/zakarialaoui10/rehype-plugins#rehype-plugins",
+  "bugs": {
+    "url": "https://github.com/zakarialaoui10/rehype-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakarialaoui10/rehype-plugins.git",
+    "directory": "packages/excalidraw"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "types": "./src/index.d.ts"
+    },
+    "./client": {
+      "import": "./src/client.js"
+    },
+    "./rehype": {
+      "import": "./src/rehype.js"
+    },
+    "./style": {
+      "import": "./src/style.css"
+    }
+  },
+  "license": "MIT",
+  "author": "Zakaria Elalaoui",
+  "type": "module",
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "@types/hast": "^3.0.4",
+    "hast-util-to-string": "catalog:",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "unist-util-visit": "catalog:"
+  },
+  "devDependencies": {
+    "remark-rehype": "catalog:",
+    "unified": "catalog:",
+    "vitest": "catalog:"
+  },
+  "scripts": {
+    "test": "vitest"
+  }
+}
