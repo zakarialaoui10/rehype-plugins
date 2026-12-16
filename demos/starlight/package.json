@@ -16,6 +16,7 @@
     "rehype-excalidraw": "workspace:*",
     "rehype-pdf": "workspace:*",
     "rehype-three": "workspace:*",
+    "rehype-youtube": "workspace:*",
     "sharp": "^0.35.3"
   }
 }

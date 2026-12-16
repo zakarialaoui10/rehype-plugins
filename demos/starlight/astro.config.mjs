@@ -6,6 +6,8 @@ import rehypeExcalidrw from 'rehype-excalidraw'
 import rehypePdf from 'rehype-pdf';
 import rehypeThree from 'rehype-three';
 import rehypeThreeAstro from 'rehype-three/astro';
+import rehypeYoutube from 'rehype-youtube';
+import rehypeYoutubeAstro from 'rehype-youtube/astro';
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,6 +17,7 @@ export default defineConfig({
 			rehypeExcalidrw,
 			rehypePdf,
 			[rehypeThree, { useCdn: false }],
+			[rehypeYoutube, { useCdn: false }],
 			// [rehypeMindElixir, { useCdn: true }],
 			// rehypeGlimpse,
 		],
@@ -22,6 +25,7 @@ export default defineConfig({
 	},
 	integrations: [
 		rehypeThreeAstro,
+		rehypeYoutubeAstro,
 		starlight({
 			title: 'My Docs',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
@@ -33,6 +37,7 @@ export default defineConfig({
 						{ label: 'Example Guide', slug: 'guides/example' },
 						{ label: 'PDF embed', slug: 'pdf' },
 						{ label: 'Three.js scenes', slug: 'three' },
+						{ label: 'YouTube embed', slug: 'youtube' },
 					],
 				},
 				{
