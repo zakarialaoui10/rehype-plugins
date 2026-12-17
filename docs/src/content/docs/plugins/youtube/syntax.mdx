@@ -5,33 +5,118 @@ sidebar:
   order: 3
 ---
 
-## Embed by video ID
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Use an 11-character YouTube video ID:
+## Embed examples
+
+Select an example to see the Markdown input and the rendered result:
+
+<Tabs>
+  <TabItem label="Video ID">
+
+Use an 11-character YouTube video ID. `title` labels the preview and player:
+
+**Markdown**
+
+````md
+```youtube
+id: 543SX_IXbjY
+title: Video preview
+autoplay: false
+start: 30
+controls: 1
+hl: fr
+```
+````
+
+**Result**
 
 ```youtube
 id: 543SX_IXbjY
+title: Video preview
 autoplay: false
+start: 30
+controls: 1
+hl: fr
 ```
 
-## Embed by URL
+  </TabItem>
+  <TabItem label="Video URL">
 
 Supported YouTube watch, short, embed, live, or `youtu.be` URLs can be used instead:
+
+**Markdown**
+
+````md
+```youtube
+url: https://www.youtube.com/watch?v=543SX_IXbjY
+```
+````
+
+**Result**
 
 ```youtube
 url: https://www.youtube.com/watch?v=543SX_IXbjY
 ```
 
+  </TabItem>
+  <TabItem label="Playlist or channel">
+
+Use both `list` and `listType` to embed a playlist or a user's uploaded videos without a video ID:
+
+**Markdown**
+
+````md
+```youtube
+listType: playlist
+list: PLC77007E23FF423C6
+title: Tutorials
+```
+````
+
+**Result**
+
+```youtube
+listType: playlist
+list: PLUa7iphNQNrzEgsERIvKR2tkA1Ra-4Lay
+title: Tutorials
+```
+
+`listType` accepts `playlist` or `user_uploads`. YouTube's former `search` value is no longer supported.
+
+  </TabItem>
+</Tabs>
+
 ## Options
 
 | Field | Required | Default | Description |
 | --- | --- | --- | --- |
-| `id` | One of `id` or `url` | — | YouTube video ID. |
-| `url` | One of `id` or `url` | — | Supported YouTube video URL. |
+| `id` | One of `id`, `url`, or `list` + `listType` | — | YouTube video ID. |
+| `url` | One of `id`, `url`, or `list` + `listType` | — | Supported YouTube video URL. |
+| `title` | No | Video title based on ID | Preview and player title. |
 | `poster` | No | YouTube thumbnail | Poster image URL. |
-| `autoplay` | No | `false` | Activate playback immediately. Browser policies may require muted playback or interaction. |
-| `starts` | No | Beginning | Start time in integer seconds. |
-| `end` | No | Video end | End time in integer seconds; must be greater than `starts` when both are set. |
-| `muted` | No | `false` | Mute playback. |
+| `autoplay` | No | `false` | Activate playback immediately. Accepts `true`, `false`, `1`, or `0`; browser policies may require muted playback or interaction. |
+| `start` | No | Beginning | Start time in non-negative integer seconds. |
+| `starts` | No | — | Legacy alias for `start`. |
+| `end` | No | Video end | End time in integer seconds; must be greater than the start time when both are set. |
+| `muted` | No | `false` | Mute playback. Accepts `true`, `false`, `1`, or `0`. |
+| `cc_lang_pref` | No | YouTube preference | Preferred caption language (ISO 639-1 or BCP 47). |
+| `cc_load_policy` | No | YouTube preference | Show captions by default; `0` or `1`. |
+| `color` | No | `red` | Progress-bar color: `red` or `white`. |
+| `controls` | No | `1` | Show player controls; `0` or `1`. |
+| `disablekb` | No | `0` | Disable keyboard controls; `0` or `1`. |
+| `enablejsapi` | No | `0` | Enable the IFrame Player API; `0` or `1`. |
+| `fs` | No | `1` | Show the fullscreen button; `0` or `1`. |
+| `hl` | No | YouTube preference | Player interface language or locale. |
+| `iv_load_policy` | No | `1` | Annotation display: `1` or `3`. |
+| `list` | With `listType` | — | Playlist ID or channel username. |
+| `listType` | With `list` | — | `playlist` or `user_uploads`. |
+| `loop` | No | `0` | Repeat playback; `0` or `1`. For a single video, set `playlist` to the same video ID. |
+| `modestbranding` | No | — | Deprecated by YouTube and has no effect. |
+| `origin` | No | Current page origin | HTTP(S) origin for IFrame API embeds. |
+| `playlist` | No | — | Comma-separated video IDs to play after the initial video. |
+| `playsinline` | No | `1` | Inline playback on supported mobile browsers; `0` or `1`. |
+| `rel` | No | `1` | Related videos; `0` limits them to the same channel. |
+| `widget_referrer` | No | — | HTTP(S) page URL used for YouTube Analytics when embedded in a widget. |
 
-`autoplay` and `muted` accept `true` or `false`. `starts` and `end` accept non-negative integer seconds.
+Player parameters follow [YouTube's embedded player documentation](https://developers.google.com/youtube/player_parameters?hl=fr#Parameters). When both are set, `end` must be greater than `start`/`starts`. A native lazy iframe is used when a playlist has no single video ID or when parameters override settings managed by `lite-youtube-embed`.

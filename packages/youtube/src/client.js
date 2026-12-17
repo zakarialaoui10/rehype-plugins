@@ -15,17 +15,6 @@ const mountYoutube = (container) => {
     throw new Error("rehype-youtube container is missing its video ID.");
   }
 
-  const params = new URLSearchParams();
-  if (container.dataset.youtubeStarts !== undefined) {
-    params.set("start", container.dataset.youtubeStarts);
-  }
-  if (container.dataset.youtubeEnd !== undefined) {
-    params.set("end", container.dataset.youtubeEnd);
-  }
-  if (container.dataset.youtubeMuted === "true") {
-    params.set("mute", "1");
-  }
-
   const poster = container.dataset.youtubePoster;
   const style = {
     width: "100%",
@@ -39,8 +28,8 @@ const mountYoutube = (container) => {
 
   const player = tags["lite-youtube"]({
     videoid: videoId,
-    title: `YouTube video ${videoId}`,
-    params: params.toString(),
+    title: container.dataset.youtubeTitle || `YouTube video ${videoId}`,
+    params: container.dataset.youtubeParams || "",
     style,
   });
   player.mount(container);

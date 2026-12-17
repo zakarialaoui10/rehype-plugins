@@ -12,17 +12,23 @@ Add a `youtube` code block using either a video ID or a supported YouTube URL:
 ````md
 ```youtube
 id: 543SX_IXbjY
-starts: 30
+title: Video preview
+start: 30
+hl: fr
+controls: 1
 ```
 ````
 
-The lightweight embed avoids loading the full player until the viewer interacts with it. You can also set a poster, start or end time, autoplay, and muted playback.
+The lightweight embed avoids loading the full player until the viewer interacts with it. Set `title` for a descriptive preview, and use [YouTube player parameters](https://developers.google.com/youtube/player_parameters?hl=fr#Parameters) to configure captions, controls, language, playlists, and playback.
 
 ## Result
 
 ```youtube
 id: 543SX_IXbjY
-starts: 30
+title: Video preview
+start: 30
+hl: fr
+controls: 1
 ```
 
 Click the preview to load the YouTube player.

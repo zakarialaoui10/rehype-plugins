@@ -5,13 +5,29 @@ sidebar:
   order: 2
 ---
 
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { PackageManagers } from 'starlight-package-managers';
+
+## Setup
+
+<Steps>
+
+1. Install `rehype-youtube` with your preferred package manager.
+2. Register it in your framework's Markdown pipeline using one of the configurations below.
+3. Add a `youtube` fenced code block wherever the video should appear.
+
+</Steps>
 
 ## Install
 
 <PackageManagers pkg="rehype-youtube" />
 
-## Astro
+## Framework configuration
+
+Choose the setup for your framework:
+
+<Tabs>
+  <TabItem label="Astro">
 
 Disable CDN loading and register the integration to bundle the client locally:
 
@@ -28,7 +44,8 @@ export default defineConfig({
 });
 ```
 
-## Next.js
+  </TabItem>
+  <TabItem label="Next.js">
 
 Configure `rehype-youtube` through `@next/mdx`. This uses the default CDN client:
 
@@ -47,7 +64,8 @@ export default withMDX({
 });
 ```
 
-## Gatsby
+  </TabItem>
+  <TabItem label="Gatsby">
 
 Add the plugin to `gatsby-plugin-mdx` in `gatsby-config.mjs`:
 
@@ -68,7 +86,8 @@ export default {
 };
 ```
 
-## Unified
+  </TabItem>
+  <TabItem label="Unified">
 
 Use `rehype-youtube` after `remark-rehype`. By default, the plugin injects its client from a CDN. To bundle it locally, set `useCdn: false` and import `rehype-youtube/client` in your browser entry point:
 
@@ -85,3 +104,15 @@ const processor = unified()
   .use(rehypeYoutube)
   .use(rehypeStringify);
 ```
+
+  </TabItem>
+</Tabs>
+
+## Add a video block
+
+````md
+```youtube
+id: 543SX_IXbjY
+title: Video preview
+```
+````
