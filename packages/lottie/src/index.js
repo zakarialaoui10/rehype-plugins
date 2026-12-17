@@ -1,131 +1,133 @@
 import { visit, SKIP } from "unist-util-visit";
 import { toString } from "hast-util-to-string";
+import {
+    isLottieAnimation,
+    validateUrl,
+    parseAnimationSource,
+} from "./utils.js";
 
-const isLottieAnimation = (value) =>
-  value &&
-  typeof value === "object" &&
-  !Array.isArray(value) &&
-  typeof value.v === "string" &&
-  Number.isFinite(value.fr) &&
-  Number.isFinite(value.ip) &&
-  Number.isFinite(value.op) &&
-  Array.isArray(value.layers);
-
-const validateUrl = (value) => {
-  let url;
-
-  try {
-    url = new URL(value, "https://rehype-lottie.invalid");
-  } catch {
-    throw new TypeError("rehype-lottie expects a valid URL to a Lottie JSON animation.");
-  }
-
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new TypeError("rehype-lottie animation URLs must use HTTP or HTTPS.");
-  }
-};
-
-const stripQuotes = (value) => {
-  const quote = value[0];
-  if ((quote === '"' || quote === "'") && value.endsWith(quote)) {
-    return value.slice(1, -1).trim();
-  }
-  return value;
-};
-
-const parseAnimationSource = (source) => {
-  const field = /^(url|data)\s*:\s*([\s\S]*)$/i.exec(source);
-  if (!field) {
-    return source.startsWith("{") || source.startsWith("[")
-      ? { animation: JSON.parse(source) }
-      : { url: source };
-  }
-
-  const value = field[2].trim();
-  if (field[1].toLowerCase() === "data") {
-    if (!value) {
-      throw new TypeError("rehype-lottie expects animation data after data:.");
-    }
-    return { animation: JSON.parse(value) };
-  }
-
-  const url = stripQuotes(value);
-  if (!url || /[\r\n]/.test(url)) {
-    throw new TypeError("rehype-lottie expects url to contain a single non-empty URL.");
-  }
-  return { url };
+const DEFAULT_STYLE = {
+    width: "100%",
+    height: "300px",
+    position: "relative",
+    overflow: "hidden",
 };
 
 const rehypeLottie = ({ useCdn = true } = {}) => {
-  return function transformer(tree) {
-    let hasLottie = false;
-    let bodyNode = null;
+    return function transformer(tree) {
+        let hasLottie = false;
+        let bodyNode = null;
 
-    visit(tree, "element", (node, index, parent) => {
-      if (node.tagName === "body") bodyNode = node;
-      if (node.tagName !== "pre" || !node.children?.length) return;
+        visit(tree, "element", (node, index, parent) => {
+            if (node.tagName === "body") bodyNode = node;
+            if (node.tagName !== "pre" || !node.children?.length) return;
 
-      const code = node.children.find(
-        (child) => child.type === "element" && child.tagName === "code",
-      );
-      if (!code) return;
+            const code = node.children.find(
+                (child) => child.type === "element" && child.tagName === "code",
+            );
 
-      const className = code.properties?.className || [];
-      const classes = Array.isArray(className) ? className : [className];
-      if (!classes.includes("language-lottie")) return;
+            if (!code) return;
 
-      const source = toString(code).trim();
-      if (!source) {
-        throw new TypeError("rehype-lottie expects animation data or a JSON URL.");
-      }
+            const className = code.properties?.className || [];
+            const classes = Array.isArray(className) ? className : [className];
 
-      const properties = {
-        dataLottie: "",
-        className: ["rehype-lottie"],
-        style: "width: 100%; height: 300px; position: relative; overflow: hidden;",
-      };
+            if (!classes.includes("language-lottie")) return;
 
-      const input = parseAnimationSource(source);
-      if (Object.hasOwn(input, "animation")) {
-        const animation = input.animation;
-        if (!isLottieAnimation(animation)) {
-          throw new TypeError(
-            "rehype-lottie expects a Lottie animation object with version, frame rate, frame range, and layers.",
-          );
-        }
-        properties.dataLottieAnimation = JSON.stringify(animation);
-      } else {
-        validateUrl(input.url);
-        properties.dataLottieUrl = input.url;
-      }
+            const source = toString(code).trim();
 
-      hasLottie = true;
-      parent.children[index] = {
-        type: "element",
-        tagName: "div",
-        properties,
-        children: [],
-      };
+            if (!source) {
+                throw new TypeError("rehype-lottie expects animation data or a JSON URL.");
+            }
 
-      return [SKIP, index + 1];
-    });
+            const input = parseAnimationSource(source);
 
-    if (!hasLottie || !useCdn) return;
+            const animation = input.data ?? input.animation;
 
-    const scriptNode = {
-      type: "element",
-      tagName: "script",
-      properties: {
-        type: "module",
-        dataEngine: "rehype, lottie",
-        src: "https://esm.sh/rehype-lottie@latest/client",
-      },
-      children: [],
+            if (animation !== undefined) {
+                if (!isLottieAnimation(animation)) {
+                    throw new TypeError("rehype-lottie expects a valid Lottie animation object.");
+                }
+            } else if (input.url) {
+                validateUrl(input.url);
+            } else {
+                throw new TypeError("rehype-lottie expects a JSON URL or animation data.");
+            }
+
+            const config = {
+                controls: input.controls ?? false,
+                loop: input.loop ?? true,
+                mode: input.mode ?? "normal",
+            };
+
+            if (typeof config.controls !== "boolean") {
+                throw new TypeError("rehype-lottie: controls must be a boolean.");
+            }
+
+            if (typeof config.loop !== "boolean") {
+                throw new TypeError("rehype-lottie: loop must be a boolean.");
+            }
+
+            if (!["normal", "reverse", "bounce"].includes(config.mode)) {
+                throw new TypeError(
+                    'rehype-lottie: mode must be "normal", "reverse", or "bounce".',
+                );
+            }
+
+            if (
+                input.style !== undefined &&
+                (!input.style || typeof input.style !== "object" || Array.isArray(input.style))
+            ) {
+                throw new TypeError("rehype-lottie: style must be an object.");
+            }
+
+            const style = {
+                ...DEFAULT_STYLE,
+                ...(input.style ?? {}),
+            };
+
+            const properties = {
+                dataLottie: "",
+                dataLottieConfig: JSON.stringify(config),
+                className: ["rehype-lottie"],
+                style: Object.entries(style)
+                    .map(([key, value]) => `${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${value}`)
+                    .join("; "),
+            };
+
+            if (animation !== undefined) {
+                properties.dataLottieAnimation = JSON.stringify(animation);
+            } else {
+                properties.dataLottieUrl = input.url;
+            }
+
+            hasLottie = true;
+
+            parent.children[index] = {
+                type: "element",
+                tagName: "div",
+                properties,
+                children: [],
+            };
+
+            return [SKIP, index + 1];
+        });
+
+        if (!hasLottie || !useCdn) return;
+
+        const scriptNode = {
+            type: "element",
+            tagName: "script",
+            properties: {
+                type: "module",
+                dataEngine: "rehype, lottie",
+                src: "https://esm.sh/rehype-lottie@latest/client",
+            },
+            children: [],
+        };
+
+        if (bodyNode) bodyNode.children.push(scriptNode);
+        else tree.children.push(scriptNode);
     };
-
-    if (bodyNode) bodyNode.children.push(scriptNode);
-    else tree.children.push(scriptNode);
-  };
 };
 
 export default rehypeLottie;

@@ -31,9 +31,6 @@
     },
     "./astro": {
       "import": "./src/astro.js"
-    },
-    "./rehype": {
-      "import": "./src/rehype.js"
     }
   },
   "license": "MIT",
@@ -43,7 +40,8 @@
     "@types/hast": "^3.0.4",
     "hast-util-to-string": "catalog:",
     "lottie-web": "^5.13.0",
-    "unist-util-visit": "catalog:"
+    "unist-util-visit": "catalog:",
+    "ziko" : "catalog:"
   },
   "devDependencies": {
     "remark-parse": "catalog:",
