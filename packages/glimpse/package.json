@@ -1,6 +1,6 @@
 {
   "name": "rehype-glimpse",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A rehype plugin for embedding interactive Mind Elixir mind maps in Markdown.",
   "keywords": [
     "zikojs",

@@ -1,6 +1,6 @@
 {
   "name": "rehype-lottie",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A rehype plugin for embedding Lottie animations in Markdown.",
   "keywords": [
     "lottie",
@@ -41,7 +41,7 @@
     "hast-util-to-string": "catalog:",
     "lottie-web": "^5.13.0",
     "unist-util-visit": "catalog:",
-    "ziko" : "catalog:"
+    "ziko": "catalog:"
   },
   "devDependencies": {
     "remark-parse": "catalog:",

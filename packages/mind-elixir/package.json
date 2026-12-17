@@ -1,6 +1,6 @@
 {
   "name": "rehype-mind-elixir",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0",
   "description": "A rehype plugin for embedding interactive Mind Elixir mind maps in Markdown.",
   "keywords": [
     "zikojs",

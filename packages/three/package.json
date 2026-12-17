@@ -1,6 +1,6 @@
 {
   "name": "rehype-three",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A rehype plugin for embedding interactive Three.js scenes in Markdown.",
   "keywords": [
     "three",
