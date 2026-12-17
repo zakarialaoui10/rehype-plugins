@@ -109,11 +109,11 @@ In other bundlers, import `rehype-lottie/client` from your browser entry point.
 
 ## Inline animation
 
-Provide a valid Lottie animation JSON object in the `lottie` block:
+Set `data` to a valid Lottie animation JSON object in the `lottie` block:
 
 ````md
 ```lottie
-{
+data : {
   "v": "5.12.2",
   "fr": 30,
   "ip": 0,
@@ -128,16 +128,21 @@ Provide a valid Lottie animation JSON object in the `lottie` block:
 ```
 ````
 
+
 The object must include `v`, `fr`, `ip`, `op`, and `layers`.
 
 ## JSON file URL
 
-Alternatively, put the URL of a JSON animation file in the block:
+Alternatively, set `url` to the JSON animation file's URL:
 
 ````md
 ```lottie
-/animations/loader.json
+url : /animations/loader.json
 ```
 ````
 
 Relative and absolute HTTP(S) URLs are supported. Cross-origin hosts must allow browser access.
+
+```lottie
+url : https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
+```

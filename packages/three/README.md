@@ -2,7 +2,7 @@
 
 A [rehype](https://github.com/rehypejs/rehype) plugin for embedding interactive [Three.js](https://threejs.org/) scenes in Markdown.
 
-Add a `three` fenced block containing either a serializable JavaScript object in Three.js `Object3D.toJSON()` format or a URL to a JSON file in that format. The viewer adds a default camera and lights when the scene does not provide them, and supports orbit controls.
+Add a `three` fenced block with either `data: { ... }` containing a Three.js `Object3D.toJSON()` scene or `url: ...` pointing to a JSON file in that format. The viewer adds a default camera and lights when the scene does not provide them, and supports orbit controls.
 
 ## Installation
 
@@ -21,7 +21,7 @@ import rehypeThree from "rehype-three";
 
 const markdown = `
 \`\`\`three
-{
+data : {
   metadata: { version: 4.7, type: "Object", generator: "Object3D.toJSON" },
   geometries: [
     { uuid: "box-geometry", type: "BoxGeometry", width: 1, height: 1, depth: 1 }
@@ -57,11 +57,11 @@ Scene object notation is parsed as data; it does not execute JavaScript. Keep th
 
 ## Load a JSON file
 
-Use a URL as the entire contents of the block. The URL can be absolute or relative to the rendered page:
+Set `url` to an absolute or page-relative JSON file URL:
 
 ````markdown
 ```three
-/scenes/room.json
+url : /scenes/room.json
 ```
 ````
 

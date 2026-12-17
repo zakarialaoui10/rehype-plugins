@@ -25,6 +25,37 @@ const validateUrl = (value) => {
   }
 };
 
+const stripQuotes = (value) => {
+  const quote = value[0];
+  if ((quote === '"' || quote === "'") && value.endsWith(quote)) {
+    return value.slice(1, -1).trim();
+  }
+  return value;
+};
+
+const parseAnimationSource = (source) => {
+  const field = /^(url|data)\s*:\s*([\s\S]*)$/i.exec(source);
+  if (!field) {
+    return source.startsWith("{") || source.startsWith("[")
+      ? { animation: JSON.parse(source) }
+      : { url: source };
+  }
+
+  const value = field[2].trim();
+  if (field[1].toLowerCase() === "data") {
+    if (!value) {
+      throw new TypeError("rehype-lottie expects animation data after data:.");
+    }
+    return { animation: JSON.parse(value) };
+  }
+
+  const url = stripQuotes(value);
+  if (!url || /[\r\n]/.test(url)) {
+    throw new TypeError("rehype-lottie expects url to contain a single non-empty URL.");
+  }
+  return { url };
+};
+
 const rehypeLottie = ({ useCdn = true } = {}) => {
   return function transformer(tree) {
     let hasLottie = false;
@@ -54,8 +85,9 @@ const rehypeLottie = ({ useCdn = true } = {}) => {
         style: "width: 100%; height: 300px; position: relative; overflow: hidden;",
       };
 
-      if (source.startsWith("{") || source.startsWith("[")) {
-        const animation = JSON.parse(source);
+      const input = parseAnimationSource(source);
+      if (Object.hasOwn(input, "animation")) {
+        const animation = input.animation;
         if (!isLottieAnimation(animation)) {
           throw new TypeError(
             "rehype-lottie expects a Lottie animation object with version, frame rate, frame range, and layers.",
@@ -63,8 +95,8 @@ const rehypeLottie = ({ useCdn = true } = {}) => {
         }
         properties.dataLottieAnimation = JSON.stringify(animation);
       } else {
-        validateUrl(source);
-        properties.dataLottieUrl = source;
+        validateUrl(input.url);
+        properties.dataLottieUrl = input.url;
       }
 
       hasLottie = true;

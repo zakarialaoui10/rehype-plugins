@@ -15,7 +15,7 @@ const animation = JSON.stringify({
   ddd: 0,
   assets: [],
   layers: [],
-});
+}, null, 2);
 
 const processMarkdown = (markdown, options = {}) => {
   const processor = unified()
@@ -37,8 +37,8 @@ const getEmbeds = (tree) =>
   );
 
 describe("rehypeLottie", () => {
-  it("transforms inline Lottie JSON into an animation container", () => {
-    const tree = processMarkdown(`\`\`\`lottie\n${animation}\n\`\`\``, {
+  it("transforms a data field into an animation container", () => {
+    const tree = processMarkdown(`\`\`\`lottie\ndata : ${animation}\n\`\`\``, {
       useCdn: false,
     });
     const [embed] = getEmbeds(tree);
@@ -50,10 +50,11 @@ describe("rehypeLottie", () => {
     expect(tree.children.some((node) => node.tagName === "script")).toBe(false);
   });
 
-  it("transforms a JSON URL into an animation container", () => {
-    const tree = processMarkdown("```lottie\n/animations/loader.json\n```", {
-      useCdn: false,
-    });
+  it("transforms a url field into an animation container", () => {
+    const tree = processMarkdown(
+      "```lottie\nurl : /animations/loader.json\n```",
+      { useCdn: false },
+    );
     const [embed] = getEmbeds(tree);
 
     expect(embed.properties.dataLottieUrl).toBe("/animations/loader.json");
@@ -62,7 +63,7 @@ describe("rehypeLottie", () => {
 
   it("accepts absolute HTTPS animation URLs", () => {
     const tree = processMarkdown(
-      "```lottie\nhttps://cdn.example.com/loader.json\n```",
+      "```lottie\nurl: https://cdn.example.com/loader.json\n```",
       { useCdn: false },
     );
     const [embed] = getEmbeds(tree);
@@ -72,9 +73,26 @@ describe("rehypeLottie", () => {
     );
   });
 
+  it("continues to accept the original shorthand inputs", () => {
+    const objectTree = processMarkdown(`\`\`\`lottie\n${animation}\n\`\`\``, {
+      useCdn: false,
+    });
+    const urlTree = processMarkdown(
+      "```lottie\n/animations/loader.json\n```",
+      { useCdn: false },
+    );
+
+    expect(
+      JSON.parse(getEmbeds(objectTree)[0].properties.dataLottieAnimation),
+    ).toEqual(JSON.parse(animation));
+    expect(getEmbeds(urlTree)[0].properties.dataLottieUrl).toBe(
+      "/animations/loader.json",
+    );
+  });
+
   it("injects one CDN client for multiple animations", () => {
     const tree = processMarkdown(
-      `\`\`\`lottie\n${animation}\n\`\`\`\n\n\`\`\`lottie\n/animations/loader.json\n\`\`\``,
+      `\`\`\`lottie\ndata: ${animation}\n\`\`\`\n\n\`\`\`lottie\nurl: /animations/loader.json\n\`\`\``,
     );
 
     expect(getEmbeds(tree)).toHaveLength(2);
@@ -89,20 +107,30 @@ describe("rehypeLottie", () => {
   });
 
   it("does not inject the CDN client when useCdn is false", () => {
-    const tree = processMarkdown(`\`\`\`lottie\n${animation}\n\`\`\``, {
-      useCdn: false,
-    });
+    const tree = processMarkdown(
+      `\`\`\`lottie\ndata: ${animation}\n\`\`\``,
+      { useCdn: false },
+    );
 
     expect(tree.children.some((node) => node.tagName === "script")).toBe(false);
   });
 
   it("rejects malformed or unsupported animation input", () => {
-    expect(() => processMarkdown("```lottie\n{}\n```")).toThrow(/Lottie animation object/);
-    expect(() => processMarkdown("```lottie\n[]\n```")).toThrow(/Lottie animation object/);
+    expect(() =>
+      processMarkdown("```lottie\n{}\n```"),
+    ).toThrow(/Lottie animation object/);
+    expect(() =>
+      processMarkdown("```lottie\ndata: {}\n```"),
+    ).toThrow(/Lottie animation object/);
+    expect(() =>
+      processMarkdown("```lottie\n[]\n```"),
+    ).toThrow(/Lottie animation object/);
     expect(() =>
       processMarkdown("```lottie\njavascript:alert(1)\n```"),
     ).toThrow(/HTTP or HTTPS/);
-    expect(() => processMarkdown("```lottie\n\n```")).toThrow(/animation data or a JSON URL/);
+    expect(() =>
+      processMarkdown("```lottie\n\n```"),
+    ).toThrow(/animation data or a JSON URL/);
   });
 
   it("leaves unrelated code blocks unchanged", () => {
