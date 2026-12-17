@@ -7,14 +7,60 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 `rehype-three` embeds a Three.js scene from inline data or a URL to JSON.
 
-Use it to add small interactive 3D scenes to Markdown content without writing a separate page component. Supply Three.js `Object3D.toJSON()` data directly, or reference a JSON scene file:
+Use it to add small interactive 3D scenes to Markdown content without writing a separate page component. Supply Three.js `Object3D.toJSON()` data directly:
 
 ````md
 ```three
-/scenes/room.json
+{
+  metadata: { version: 4.7, type: "Object", generator: "Object3D.toJSON" },
+  geometries: [
+    { uuid: "box-geometry", type: "BoxGeometry", width: 1, height: 1, depth: 1 }
+  ],
+  materials: [
+    { uuid: "box-material", type: "MeshStandardMaterial", color: 16753920 }
+  ],
+  object: {
+    uuid: "scene",
+    type: "Scene",
+    children: [
+      {
+        uuid: "box",
+        type: "Mesh",
+        geometry: "box-geometry",
+        material: "box-material"
+      }
+    ]
+  }
+}
 ```
 ````
 
 Inline data is parsed as JSON-like data, not executed as JavaScript. For remote scene files, the host must allow browser access through CORS. The plugin can load its client from a CDN or bundle it locally in Astro.
+
+## Result
+
+```three
+{
+  metadata: { version: 4.7, type: "Object", generator: "Object3D.toJSON" },
+  geometries: [
+    { uuid: "box-geometry", type: "BoxGeometry", width: 1, height: 1, depth: 1 }
+  ],
+  materials: [
+    { uuid: "box-material", type: "MeshStandardMaterial", color: 16753920 }
+  ],
+  object: {
+    uuid: "scene",
+    type: "Scene",
+    children: [
+      {
+        uuid: "box",
+        type: "Mesh",
+        geometry: "box-geometry",
+        material: "box-material"
+      }
+    ]
+  }
+}
+```
 
 Continue with [installation and setup](./installation/) for framework configuration, then see [syntax and examples](./syntax/) for inline scenes and file URLs.

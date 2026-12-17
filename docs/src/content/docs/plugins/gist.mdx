@@ -9,6 +9,26 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 Use the full Gist URL for the whole Gist, or specify a `file` to show one file. The iframe height can be customized; it defaults to `400px`.
 
+## Example
+
+This block selects the `reducer.js` file from a public Gist:
+
+````md
+```gist
+url: https://gist.github.com/zakarialaoui10/5b6bbde07c58b67e81e2d137ed5469f0
+file: reducer.js
+height: 400px
+```
+````
+
+## Result
+
+```gist
+url: https://gist.github.com/zakarialaoui10/5b6bbde07c58b67e81e2d137ed5469f0
+file: reducer.js
+height: 400px
+```
+
 <CardGrid>
   <LinkCard title="Installation & Setup" href="/plugins/gist/installation/" />
   <LinkCard title="Syntax & Options" href="/plugins/gist/syntax/" />

@@ -11,13 +11,21 @@ Write a `pdf` fenced block where the document should appear:
 
 ````md
 ```pdf
-url: /documents/handbook.pdf
+url: https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf
 width: 100%
-height: 700px
+height: 500px
 ```
 ````
 
 The plugin creates a regular iframe, so it needs no client-side JavaScript or third-party viewer. Keep PDFs in your site's public assets or provide an absolute URL. The browser controls the viewer UI.
+
+## Result
+
+```pdf
+url: https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf
+width: 100%
+height: 500px
+```
 
 Use the URL and optional dimensions to place a document inline in articles, reference pages, or tutorials. See the [syntax and options](./syntax/) for accepted values.
 

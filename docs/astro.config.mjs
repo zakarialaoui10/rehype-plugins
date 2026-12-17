@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { unified } from '@astrojs/markdown-remark';
 
+import rehypeGist from 'rehype-gist';
 import rehypeMindElixir from 'rehype-mind-elixir';
 import rehypeGlimpse from 'rehype-glimpse';
 import rehypePdf from 'rehype-pdf';
@@ -19,6 +20,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       rehypePlugins: [
+        rehypeGist,
         [rehypeMindElixir, { useCdn: true }],
         rehypeGlimpse,
         rehypePdf,
