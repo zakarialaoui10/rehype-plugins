@@ -15,8 +15,14 @@ import rehypeYoutubeAstro from 'rehype-youtube/astro';
 import vercel from '@astrojs/vercel';
 import starlightThemeMdbook from 'starlight-theme-mdbook';
 
+import starlightLlmsTxt from 'starlight-llms-txt'
+import starlightPageActions from 'starlight-page-actions'
+
+const SITE = 'https://zikojs-rehype-plugins.vercel.app/'
+
 
 export default defineConfig({
+  site : SITE,
   markdown: {
     processor: unified({
       rehypePlugins: [
@@ -32,7 +38,19 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [starlight({
     title: 'Rehype plugins',
-    // plugins: [starlightThemeMdbook()],
+    plugins: [
+      // starlightThemeMdbook(),
+      starlightPageActions({
+        baseUrl : SITE,
+        share : true,
+        // actions: {
+        //   cursor: true,
+        //   githubCopilot: true,
+        // },
+        position: "table-of-contents",
+      }),
+      starlightLlmsTxt(),
+    ],
     social: [
       {
         icon: 'github',
@@ -40,12 +58,21 @@ export default defineConfig({
         href: 'https://github.com/zakarialaoui10/remark-plugins',
       },
     ],
-
+    customCss: [
+      "./src/styles/theme.css"
+    ],
     sidebar: [
       {
         label: 'Plugins',
         items: [{ autogenerate: { directory: 'plugins' } }],
       },
+      {
+        label: 'Advanced',
+        items: [{ autogenerate: { directory: 'advanced' } }],
+      },
     ],
-  }), rehypeThreeAstro, rehypeYoutubeAstro],
+  }), 
+  rehypeThreeAstro, 
+  rehypeYoutubeAstro,
+],
 });
