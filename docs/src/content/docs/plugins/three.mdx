@@ -6,7 +6,7 @@ description: Render interactive Three.js scenes in Markdown with rehype-three.
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { PackageManagers } from 'starlight-package-managers';
 
-`rehype-three` creates interactive Three.js scenes from inline JSON-like data or a URL to a JSON scene.
+`rehype-three` creates interactive Three.js scenes from either an inline scene object or a URL to a JSON scene. Both inputs use the format produced by Three.js `Object3D.toJSON()`.
 
 ## Install
 
@@ -107,9 +107,9 @@ export default defineConfig({
 
 In other bundlers, import `rehype-three/client` from your browser entry point.
 
-## Example
+## Inline scene object
 
-Provide a Three.js `Object3D.toJSON()` scene. The client adds a camera and lights if they are missing:
+Provide the scene object directly in the `three` block. The client adds a camera and lights if they are missing:
 
 ````md
 ```three
@@ -163,4 +163,14 @@ Provide a Three.js `Object3D.toJSON()` scene. The client adds a camera and light
 }
 ```
 
-To load a file instead, put its URL (for example, `/scenes/room.json`) in the `three` block. The JSON must use Three.js `Object3D.toJSON()` format, and cross-origin hosts must allow browser access. Inline data is parsed as data, not executed as JavaScript.
+## JSON file URL
+
+Alternatively, put the URL of a JSON file in the `three` block:
+
+````md
+```three
+/scenes/room.json
+```
+````
+
+The JSON must use Three.js `Object3D.toJSON()` format, and cross-origin hosts must allow browser access. Inline data is parsed as data, not executed as JavaScript.
