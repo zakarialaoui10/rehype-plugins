@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import { unified } from '@astrojs/markdown-remark';
 
 import rehypeGist from 'rehype-gist';
+import rehypeLottie from 'rehype-lottie';
 import rehypeMindElixir from 'rehype-mind-elixir';
 import rehypeGlimpse from 'rehype-glimpse';
 import rehypePdf from 'rehype-pdf';
@@ -11,16 +12,24 @@ import rehypeThree from 'rehype-three';
 import rehypeThreeAstro from 'rehype-three/astro';
 import rehypeYoutube from 'rehype-youtube';
 import rehypeYoutubeAstro from 'rehype-youtube/astro';
+import rehypeLottieAstro from 'rehype-lottie/astro';
 
 import vercel from '@astrojs/vercel';
 import starlightThemeMdbook from 'starlight-theme-mdbook';
 
+import starlightLlmsTxt from 'starlight-llms-txt'
+import starlightPageActions from 'starlight-page-actions'
+
+const SITE = 'https://zikojs-rehype-plugins.vercel.app/'
+
 
 export default defineConfig({
+  site : SITE,
   markdown: {
     processor: unified({
       rehypePlugins: [
         rehypeGist,
+        [rehypeLottie, { useCdn: false }],
         [rehypeMindElixir, { useCdn: true }],
         rehypeGlimpse,
         rehypePdf,
@@ -32,7 +41,19 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [starlight({
     title: 'Rehype plugins',
-    // plugins: [starlightThemeMdbook()],
+    plugins: [
+      // starlightThemeMdbook(),
+      starlightPageActions({
+        baseUrl : SITE,
+        share : true,
+        // actions: {
+        //   cursor: true,
+        //   githubCopilot: true,
+        // },
+        position: "table-of-contents",
+      }),
+      starlightLlmsTxt(),
+    ],
     social: [
       {
         icon: 'github',
@@ -40,57 +61,22 @@ export default defineConfig({
         href: 'https://github.com/zakarialaoui10/remark-plugins',
       },
     ],
-
+    customCss: [
+      "./src/styles/theme.css"
+    ],
     sidebar: [
-      { label: 'Overview', link: '/' },
       {
         label: 'Plugins',
-        items: [
-          { label: 'Catalog', link: '/plugins/' },
-          {
-            label: 'Mind Elixir',
-            items: [
-              { label: 'Overview', link: '/plugins/mind-elixir/' },
-              { autogenerate: { directory: 'plugins/mind-elixir' } },
-            ],
-          },
-          {
-            label: 'PDF',
-            items: [
-              { label: 'Overview', link: '/plugins/pdf/' },
-              { autogenerate: { directory: 'plugins/pdf' } },
-            ],
-          },
-          {
-            label: 'Three.js',
-            items: [
-              { label: 'Overview', link: '/plugins/three/' },
-              { autogenerate: { directory: 'plugins/three' } },
-            ],
-          },
-          {
-            label: 'YouTube',
-            items: [
-              { label: 'Overview', link: '/plugins/youtube/' },
-              { autogenerate: { directory: 'plugins/youtube' } },
-            ],
-          },
-          {
-            label: 'Gist',
-            items: [
-              { label: 'Overview', link: '/plugins/gist/' },
-              { autogenerate: { directory: 'plugins/gist' } },
-            ],
-          },
-          {
-            label: 'Glimpse',
-            items: [
-              { label: 'Overview', link: '/plugins/glimpse/' },
-              { autogenerate: { directory: 'plugins/glimpse' } },
-            ],
-          },
-        ],
+        items: [{ autogenerate: { directory: 'plugins' } }],
+      },
+      {
+        label: 'Advanced',
+        items: [{ autogenerate: { directory: 'advanced' } }],
       },
     ],
-  }), rehypeThreeAstro, rehypeYoutubeAstro],
+  }), 
+  rehypeThreeAstro, 
+  rehypeYoutubeAstro,
+  rehypeLottieAstro,
+],
 });

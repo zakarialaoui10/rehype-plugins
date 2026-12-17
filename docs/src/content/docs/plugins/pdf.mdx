@@ -1,13 +1,94 @@
 ---
-title: Overview
-description: Display PDFs with the browser's built-in viewer using rehype-pdf.
+title: PDF
+description: Display PDF documents in Markdown with the browser's built-in viewer.
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { PackageManagers } from 'starlight-package-managers';
 
-`rehype-pdf` embeds PDFs in an iframe and uses the browser's built-in PDF viewer.
+`rehype-pdf` turns a `pdf` code block into an iframe using the browser's built-in PDF viewer.
 
-Write a `pdf` fenced block where the document should appear:
+## Install
+
+<PackageManagers pkg="rehype-pdf" />
+
+## Configure
+
+<Tabs>
+  <TabItem label="Astro">
+
+```js
+import { defineConfig } from 'astro/config';
+import rehypePdf from 'rehype-pdf';
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [rehypePdf],
+  },
+});
+```
+
+  </TabItem>
+  <TabItem label="Next.js">
+
+```js
+import createMDX from '@next/mdx';
+import rehypePdf from 'rehype-pdf';
+
+const withMDX = createMDX({
+  options: {
+    rehypePlugins: [rehypePdf],
+  },
+});
+
+export default withMDX({
+  pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+});
+```
+
+  </TabItem>
+  <TabItem label="Gatsby">
+
+```js
+import rehypePdf from 'rehype-pdf';
+
+export default {
+  plugins: [
+    {
+      resolve: 'gatsby-plugin-mdx',
+      options: {
+        mdxOptions: {
+          rehypePlugins: [rehypePdf],
+        },
+      },
+    },
+  ],
+};
+```
+
+  </TabItem>
+  <TabItem label="Unified">
+
+Register the plugin after `remark-rehype`, which converts Markdown to HAST:
+
+```js
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkRehype from 'remark-rehype';
+import rehypePdf from 'rehype-pdf';
+import rehypeStringify from 'rehype-stringify';
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkRehype)
+  .use(rehypePdf)
+  .use(rehypeStringify);
+```
+
+  </TabItem>
+</Tabs>
+
+## Example
 
 ````md
 ```pdf
@@ -17,9 +98,7 @@ height: 500px
 ```
 ````
 
-The plugin creates a regular iframe, so it needs no client-side JavaScript or third-party viewer. Keep PDFs in your site's public assets or provide an absolute URL. The browser controls the viewer UI.
-
-## Result
+### Result
 
 ```pdf
 url: https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf
@@ -27,5 +106,12 @@ width: 100%
 height: 500px
 ```
 
-Use the URL and optional dimensions to place a document inline in articles, reference pages, or tutorials. See the [syntax and options](./syntax/) for accepted values.
+## Options
 
+| Field | Required | Default | Description |
+| --- | --- | --- | --- |
+| `url` | Yes | — | Relative or absolute HTTP(S) URL to the PDF. |
+| `width` | No | `100%` | Positive CSS length; unitless numbers are pixels. |
+| `height` | No | `700px` | Positive CSS length; unitless numbers are pixels. |
+
+No client JavaScript or `useCdn` option is needed. The plugin creates a regular iframe; the browser handles PDF display and controls.

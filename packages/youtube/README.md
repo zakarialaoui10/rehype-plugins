@@ -21,7 +21,7 @@ autoplay: false
 start: 10
 end: 45
 muted: false
-controls: 1
+controls: true
 hl: fr
 ```
 ````
@@ -44,7 +44,7 @@ title: Tutorials
 ```
 ````
 
-The block supports YouTube's current [player parameters](https://developers.google.com/youtube/player_parameters?hl=fr#Parameters), including captions, controls, language, playlists, looping, and playback range. `title` labels the preview and player; it is not sent as a YouTube player parameter. `starts` remains available as a legacy alias for `start`. The deprecated `modestbranding` parameter is accepted but has no effect, and `rel: 0` only limits related videos to the same channel.
+The block supports YouTube's current [player parameters](https://developers.google.com/youtube/player_parameters?hl=fr#Parameters), including captions, controls, language, playlists, looping, and playback range. Use `true` or `false` for parameters that accept `1` or `0`; the plugin serializes them to YouTube's expected numeric values. `title` labels the preview and player; it is not sent as a YouTube player parameter. `starts` remains available as a legacy alias for `start`. The deprecated `modestbranding` parameter is accepted but has no effect, and `rel: false` only limits related videos to the same channel.
 
 `autoplay` and `muted` default to `false`. `start`/`starts` and `end` are non-negative integer seconds; when both are set, `end` must be greater than `start`. The embed is activated only when clicked unless `autoplay: true`; browser autoplay policies may still require muted playback or user interaction.
 
