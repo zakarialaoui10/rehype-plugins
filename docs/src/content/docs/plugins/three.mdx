@@ -109,11 +109,11 @@ In other bundlers, import `rehype-three/client` from your browser entry point.
 
 ## Inline scene object
 
-Provide the scene object directly in the `three` block. The client adds a camera and lights if they are missing:
+Set `data` to a Three.js scene object in the `three` block. The client adds a camera and lights if they are missing:
 
 ````md
 ```three
-{
+data : {
   metadata: { version: 4.7, type: "Object", generator: "Object3D.toJSON" },
   geometries: [
     { uuid: "box-geometry", type: "BoxGeometry", width: 1, height: 1, depth: 1 }
@@ -140,7 +140,7 @@ Provide the scene object directly in the `three` block. The client adds a camera
 ### Result
 
 ```three
-{
+data : {
   metadata: { version: 4.7, type: "Object", generator: "Object3D.toJSON" },
   geometries: [
     { uuid: "box-geometry", type: "BoxGeometry", width: 1, height: 1, depth: 1 }
@@ -165,12 +165,12 @@ Provide the scene object directly in the `three` block. The client adds a camera
 
 ## JSON file URL
 
-Alternatively, put the URL of a JSON file in the `three` block:
+Alternatively, set `url` to the JSON file's URL:
 
 ````md
 ```three
-/scenes/room.json
+url : /scenes/room.json
 ```
 ````
 
-The JSON must use Three.js `Object3D.toJSON()` format, and cross-origin hosts must allow browser access. Inline data is parsed as data, not executed as JavaScript.
+The JSON must use Three.js `Object3D.toJSON()` format, and cross-origin hosts must allow browser access. The `data` value is parsed as data, not executed as JavaScript.

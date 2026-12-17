@@ -24,6 +24,37 @@ const validateUrl = (value) => {
   }
 };
 
+const stripQuotes = (value) => {
+  const quote = value[0];
+  if ((quote === '"' || quote === "'") && value.endsWith(quote)) {
+    return value.slice(1, -1).trim();
+  }
+  return value;
+};
+
+const parseSceneSource = (source) => {
+  const field = /^(url|data)\s*:\s*([\s\S]*)$/i.exec(source);
+  if (!field) {
+    return source.startsWith("{")
+      ? { scene: JSON5.parse(source) }
+      : { url: source };
+  }
+
+  const value = field[2].trim();
+  if (field[1].toLowerCase() === "data") {
+    if (!value) {
+      throw new TypeError("rehype-three expects a scene object after data:.");
+    }
+    return { scene: JSON5.parse(value) };
+  }
+
+  const url = stripQuotes(value);
+  if (!url || /[\r\n]/.test(url)) {
+    throw new TypeError("rehype-three expects url to contain a single non-empty URL.");
+  }
+  return { url };
+};
+
 const rehypeThree = ({ useCdn = true } = {}) => {
   return function transformer(tree) {
     let hasThreeScene = false;
@@ -54,8 +85,9 @@ const rehypeThree = ({ useCdn = true } = {}) => {
         style: "width: 100%; height: 400px; position: relative; overflow: hidden;",
       };
 
-      if (source.startsWith("{")) {
-        const scene = JSON5.parse(source);
+      const input = parseSceneSource(source);
+      if (Object.hasOwn(input, "scene")) {
+        const scene = input.scene;
         if (!isThreeObject(scene)) {
           throw new TypeError(
             "rehype-three expects a Three.js Object3D.toJSON() object with an object.type field.",
@@ -63,8 +95,8 @@ const rehypeThree = ({ useCdn = true } = {}) => {
         }
         properties.dataThreeScene = JSON.stringify(scene);
       } else {
-        validateUrl(source);
-        properties.dataThreeUrl = source;
+        validateUrl(input.url);
+        properties.dataThreeUrl = input.url;
       }
 
       hasThreeScene = true;

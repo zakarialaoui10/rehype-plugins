@@ -29,8 +29,8 @@ const getScenes = (tree) =>
   );
 
 describe("rehypeThree", () => {
-  it("transforms an inline JS object into a scene container", () => {
-    const tree = processMarkdown(`\`\`\`three\n${inlineScene}\n\`\`\``);
+  it("transforms a data field into a scene container", () => {
+    const tree = processMarkdown(`\`\`\`three\ndata : ${inlineScene}\n\`\`\``);
 
     expect(getScenes(tree)).toHaveLength(1);
     expect(
@@ -38,10 +38,22 @@ describe("rehypeThree", () => {
     ).toBe("Scene");
   });
 
-  it("transforms a JSON URL into a scene container", () => {
-    const tree = processMarkdown("```three\n/scenes/room.json\n```");
+  it("transforms a url field into a scene container", () => {
+    const tree = processMarkdown("```three\nurl : /scenes/room.json\n```");
 
     expect(getScenes(tree)[0].properties.dataThreeUrl).toBe(
+      "/scenes/room.json",
+    );
+  });
+
+  it("continues to accept the original shorthand inputs", () => {
+    const objectTree = processMarkdown(`\`\`\`three\n${inlineScene}\n\`\`\``);
+    const urlTree = processMarkdown("```three\n/scenes/room.json\n```");
+
+    const scene = JSON.parse(getScenes(objectTree)[0].properties.dataThreeScene);
+
+    expect(scene.object.type).toBe("Scene");
+    expect(getScenes(urlTree)[0].properties.dataThreeUrl).toBe(
       "/scenes/room.json",
     );
   });
@@ -64,7 +76,7 @@ describe("rehypeThree", () => {
 
   it("injects the client runtime once for multiple scenes", () => {
     const tree = processMarkdown(
-      `\`\`\`three\n${inlineScene}\n\`\`\`\n\n\`\`\`three\n/scenes/room.json\n\`\`\``,
+      `\`\`\`three\ndata: ${inlineScene}\n\`\`\`\n\n\`\`\`three\nurl: /scenes/room.json\n\`\`\``,
     );
 
     expect(getScenes(tree)).toHaveLength(2);
