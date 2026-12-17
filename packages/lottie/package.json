@@ -1,0 +1,57 @@
+{
+  "name": "rehype-lottie",
+  "version": "0.1.0",
+  "description": "A rehype plugin for embedding Lottie animations in Markdown.",
+  "keywords": [
+    "lottie",
+    "animation",
+    "rehype",
+    "unified",
+    "markdown"
+  ],
+  "homepage": "https://github.com/zakarialaoui10/rehype-plugins#rehype-plugins",
+  "bugs": {
+    "url": "https://github.com/zakarialaoui10/rehype-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakarialaoui10/rehype-plugins.git",
+    "directory": "packages/lottie"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "types": "./src/index.d.ts"
+    },
+    "./client": {
+      "import": "./src/client.js"
+    },
+    "./astro": {
+      "import": "./src/astro.js"
+    },
+    "./rehype": {
+      "import": "./src/rehype.js"
+    }
+  },
+  "license": "MIT",
+  "author": "Zakaria Elalaoui",
+  "type": "module",
+  "dependencies": {
+    "@types/hast": "^3.0.4",
+    "hast-util-to-string": "catalog:",
+    "lottie-web": "^5.13.0",
+    "unist-util-visit": "catalog:"
+  },
+  "devDependencies": {
+    "remark-parse": "catalog:",
+    "remark-rehype": "catalog:",
+    "unified": "catalog:",
+    "vitest": "catalog:"
+  },
+  "scripts": {
+    "test": "vitest"
+  }
+}

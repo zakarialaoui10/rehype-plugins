@@ -1,0 +1,143 @@
+---
+title: Lottie
+description: Embed Lottie animations in Markdown with rehype-lottie.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { PackageManagers } from 'starlight-package-managers';
+
+`rehype-lottie` renders Lottie animations from inline JSON data or a URL to a JSON animation.
+
+## Install
+
+<PackageManagers pkg="rehype-lottie" />
+
+## Configure
+
+<Tabs>
+  <TabItem label="Astro">
+
+```js
+import { defineConfig } from 'astro/config';
+import rehypeLottie from 'rehype-lottie';
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [rehypeLottie],
+  },
+});
+```
+
+  </TabItem>
+  <TabItem label="Next.js">
+
+```js
+import createMDX from '@next/mdx';
+import rehypeLottie from 'rehype-lottie';
+
+const withMDX = createMDX({
+  options: {
+    rehypePlugins: [rehypeLottie],
+  },
+});
+
+export default withMDX({
+  pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+});
+```
+
+  </TabItem>
+  <TabItem label="Gatsby">
+
+```js
+import rehypeLottie from 'rehype-lottie';
+
+export default {
+  plugins: [
+    {
+      resolve: 'gatsby-plugin-mdx',
+      options: {
+        mdxOptions: {
+          rehypePlugins: [rehypeLottie],
+        },
+      },
+    },
+  ],
+};
+```
+
+  </TabItem>
+  <TabItem label="Unified">
+
+```js
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkRehype from 'remark-rehype';
+import rehypeLottie from 'rehype-lottie';
+import rehypeStringify from 'rehype-stringify';
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkRehype)
+  .use(rehypeLottie)
+  .use(rehypeStringify);
+```
+
+  </TabItem>
+</Tabs>
+
+## Runtime options
+
+`useCdn` defaults to `true`, which loads the Lottie browser client from `esm.sh` when an animation is present.
+
+To bundle the client locally, set `useCdn: false`. In Astro, add the integration:
+
+```js
+import { defineConfig } from 'astro/config';
+import rehypeLottie from 'rehype-lottie';
+import rehypeLottieAstro from 'rehype-lottie/astro';
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [[rehypeLottie, { useCdn: false }]],
+  },
+  integrations: [rehypeLottieAstro],
+});
+```
+
+In other bundlers, import `rehype-lottie/client` from your browser entry point.
+
+## Inline animation
+
+Provide a valid Lottie animation JSON object in the `lottie` block:
+
+````md
+```lottie
+{
+  "v": "5.12.2",
+  "fr": 30,
+  "ip": 0,
+  "op": 60,
+  "w": 100,
+  "h": 100,
+  "nm": "Loader",
+  "ddd": 0,
+  "assets": [],
+  "layers": []
+}
+```
+````
+
+The object must include `v`, `fr`, `ip`, `op`, and `layers`.
+
+## JSON file URL
+
+Alternatively, put the URL of a JSON animation file in the block:
+
+````md
+```lottie
+/animations/loader.json
+```
+````
+
+Relative and absolute HTTP(S) URLs are supported. Cross-origin hosts must allow browser access.
