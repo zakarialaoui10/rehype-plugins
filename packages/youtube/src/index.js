@@ -36,6 +36,7 @@ const BOOLEAN_PLAYER_PARAMETERS = new Set([
   "enablejsapi",
   "fs",
   "loop",
+  "modestbranding",
   "playsinline",
   "rel",
 ]);

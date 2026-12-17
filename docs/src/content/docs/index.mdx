@@ -1,5 +1,5 @@
 ---
-title: Overview
+title: About
 description: A collection of rehype plugins for embedding interactive and structured content in Markdown, built on top of ZikoJS.
 template: splash
 hero:
@@ -8,8 +8,8 @@ hero:
     file: ../../assets/houston.webp
     alt: Houston, the Astro mascot
   actions:
-    - text: Browse plugins
-      link: /plugins/
+    - text: Explore plugin docs
+      link: /plugins/mind-elixir/
       icon: right-arrow
     - text: Visit GitHub repo
       link: https://github.com/zakarialaoui10/rehype-plugins
@@ -17,82 +17,31 @@ hero:
       variant: minimal
 ---
 
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
+## About this collection
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+These plugins add interactive and structured content to Markdown and MDX through Rehype. They transform fenced code blocks into HTML and, when needed, load a browser-side runtime.
 
-## Plugins
+<Steps>
+
+1. Install the plugin you need.
+2. Register it in your Rehype pipeline after Markdown is converted to HAST.
+3. Add that plugin's fenced code block to your Markdown.
+
+</Steps>
+
+## Plugins and features
 
 <CardGrid>
-  <LinkCard title="Mind Elixir" href="/plugins/mind-elixir/" />
-  <LinkCard title="Glimpse" href="/plugins/glimpse/" />
-  <LinkCard title="Gist" href="/plugins/gist/" />
-  <LinkCard title="Three.js" href="/plugins/three/" />
-  <LinkCard title="PDF" href="/plugins/pdf/" />
-  <LinkCard title="YouTube" href="/plugins/youtube/" />
+  <LinkCard title="Mind Elixir" href="/plugins/mind-elixir/" description="Turn Markdown-friendly text or data into editable mind maps." />
+  <LinkCard title="PDF" href="/plugins/pdf/" description="Embed PDF documents with the browser's built-in viewer." />
+  <LinkCard title="Three.js" href="/plugins/three/" description="Create interactive 3D scenes from structured data." />
+  <LinkCard title="YouTube" href="/plugins/youtube/" description="Add lazy-loaded video and playlist embeds with player options." />
+  <LinkCard title="Gist" href="/plugins/gist/" description="Embed public GitHub Gists in isolated, lazy-loaded frames." />
+  <LinkCard title="Glimpse" href="/plugins/glimpse/" description="Render interactive Glimpse components from YAML configuration." />
 </CardGrid>
 
+Each plugin page includes setup for Astro, Next.js, Gatsby, and Unified, plus its syntax, options, and a code-and-result example.
 
-import { Card } from '@astrojs/starlight/components';
-
-## Features
-
-<CardGrid stagger>
-  <Card title="Interactive Content" icon="open-book">
-    Embed interactive components directly into Markdown-generated pages.
-  </Card>
-
-  <Card title="Unified Ecosystem" icon="code">
-    Built on the Unified ecosystem and designed to work naturally with Rehype.
-  </Card>
-
-  <Card title="ZikoJS Powered" icon="rocket">
-    Uses ZikoJS for lightweight browser-side rendering.
-  </Card>
-
-  <Card title="Markdown Friendly" icon="document">
-    Use familiar Markdown syntax and fenced code blocks to define structured content.
-  </Card>
-
-  <Card title="Build-time Transformation" icon="hammer">
-    Transform Markdown and HAST nodes into interactive HTML during the processing pipeline.
-  </Card>
-
-  <Card title="Client-side Rendering" icon="laptop">
-    Keep generated HTML lightweight while initializing interactive components in the browser.
-  </Card>
-
-  <Card title="Configurable" icon="setting">
-    Configure plugins to adapt their behavior to different projects and use cases.
-  </Card>
-
-  <Card title="Framework Friendly" icon="globe">
-    Designed to work with Markdown, MDX, Astro, Starlight, and other Unified-based workflows.
-  </Card>
-
-  <Card title="Extensible Collection" icon="puzzle">
-    Supports both Rehype and, where appropriate, Remark plugins for different stages of the Unified pipeline.
-  </Card>
-</CardGrid>
-
-```mind-elixir
-height : 400px
-width : 100%
----
-- ZikoJS
-  - Core
-  - Addons
-  - Integrations
-```
-
-```mind-elixir
-- ZikoJS
-  - Core
-    - UIElement
-    - Hooks
-    - Router
-  - Addons
-    - Mind Elixir
-    - Three.js
-    - Chart.js
-```
+The plugins extend Markdown with structured or interactive content. Browser-side runtimes are only needed where a plugin requires them; CDN and local bundling options are documented when supported.

@@ -1,15 +1,94 @@
 ---
-title: Overview
-description: Add an interactive Glimpse component to a Markdown page with rehype-glimpse.
+title: Glimpse
+description: Render interactive Glimpse components from Markdown using rehype-glimpse.
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { PackageManagers } from 'starlight-package-managers';
 
-`rehype-glimpse` turns a `glimpse` fenced code block into an interactive component powered by Zextra.
+`rehype-glimpse` turns a `glimpse` code block into a Zextra Glimpse component.
+
+## Install
+
+<PackageManagers pkg="rehype-glimpse" />
+
+## Configure
+
+<Tabs>
+  <TabItem label="Astro">
+
+```js
+import { defineConfig } from 'astro/config';
+import rehypeGlimpse from 'rehype-glimpse';
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [rehypeGlimpse],
+  },
+});
+```
+
+  </TabItem>
+  <TabItem label="Next.js">
+
+```js
+import createMDX from '@next/mdx';
+import rehypeGlimpse from 'rehype-glimpse';
+
+const withMDX = createMDX({
+  options: {
+    rehypePlugins: [rehypeGlimpse],
+  },
+});
+
+export default withMDX({
+  pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+});
+```
+
+  </TabItem>
+  <TabItem label="Gatsby">
+
+```js
+import rehypeGlimpse from 'rehype-glimpse';
+
+export default {
+  plugins: [
+    {
+      resolve: 'gatsby-plugin-mdx',
+      options: {
+        mdxOptions: {
+          rehypePlugins: [rehypeGlimpse],
+        },
+      },
+    },
+  ],
+};
+```
+
+  </TabItem>
+  <TabItem label="Unified">
+
+```js
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkRehype from 'remark-rehype';
+import rehypeGlimpse from 'rehype-glimpse';
+import rehypeStringify from 'rehype-stringify';
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkRehype)
+  .use(rehypeGlimpse)
+  .use(rehypeStringify);
+```
+
+  </TabItem>
+</Tabs>
 
 ## Example
 
-The block contains YAML configuration for the component:
+Write YAML options in a `glimpse` block:
 
 ````md
 ```glimpse
@@ -17,12 +96,37 @@ label: Explore
 ```
 ````
 
-## Result
+### Result
 
 ```glimpse
 label: Explore
 ```
 
-The YAML is attached to a placeholder element during Rehype processing. In the browser, the Glimpse stylesheet and component load from a CDN and mount in its place, so the result needs an internet connection.
+## Runtime options
 
-Use the [installation and setup](./installation/) instructions to register the plugin in your Markdown pipeline. The [syntax and options](./syntax/) page explains the YAML block format.
+The `useCdn` option controls whether the plugin injects Glimpse's stylesheet and browser module:
+
+<Tabs>
+  <TabItem label="CDN (default)">
+
+The default is `useCdn: true`. The generated page imports the style and component from `esm.sh`, so it needs an internet connection.
+
+```js
+rehypeGlimpse()
+```
+
+  </TabItem>
+  <TabItem label="Self-hosted">
+
+Set `useCdn: false` to stop the automatic CDN imports:
+
+```js
+rehypeGlimpse({ useCdn: false })
+```
+
+The plugin still creates the component placeholder, but does not bundle a local replacement. Your application must provide a compatible Glimpse client and stylesheet.
+
+  </TabItem>
+</Tabs>
+
+The YAML fields are passed to Zextra's `Glimpse` component. `label` supplies its label; other supported component options are forwarded.
