@@ -29,6 +29,9 @@
     "./client": {
       "import": "./src/client.js"
     },
+    "./style": {
+      "import": "./src/style.css"
+    },
     "./astro": {
       "import": "./src/astro.js"
     },

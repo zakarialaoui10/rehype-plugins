@@ -1,0 +1,10 @@
+# Rehype plugins Documentation
+
+- https://zikojs-rehype-plugins.vercel.app/advanced/client-setup/
+- https://zikojs-rehype-plugins.vercel.app/plugins/gist/
+- https://zikojs-rehype-plugins.vercel.app/plugins/glimpse/
+- https://zikojs-rehype-plugins.vercel.app/plugins/lottie/
+- https://zikojs-rehype-plugins.vercel.app/plugins/mind-elixir/
+- https://zikojs-rehype-plugins.vercel.app/plugins/pdf/
+- https://zikojs-rehype-plugins.vercel.app/plugins/three/
+- https://zikojs-rehype-plugins.vercel.app/plugins/youtube/

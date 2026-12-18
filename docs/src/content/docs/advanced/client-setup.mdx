@@ -33,15 +33,78 @@ Load that entry in the browser in your application:
 <Tabs>
   <TabItem label="Astro">
 
-In `src/layouts/BaseLayout.astro`, import the entry from a `<script>` so Astro bundles it for the browser:
+Astro provides several ways to load locally bundled clients.
+
+<Tabs>
+  <TabItem label="Layout">
+
+Import the browser entry from a `<script>` in your shared layout. Astro bundles the entry and loads it on pages using that layout.
+
+In `src/layouts/BaseLayout.astro`:
 
 ```astro
 <script>
-  import '../scripts/rehype-clients.js';
+    import '../scripts/rehype-clients.js';
 </script>
 ```
 
-Three.js and YouTube also provide Astro integrations (`rehype-three/astro` and `rehype-youtube/astro`) that load their clients for you. Use those instead of importing those two clients in your own entry.
+This approach is recommended when you want control over which layouts load the clients.
+
+  </TabItem>
+  <TabItem label="Integration">
+
+You can use Astro's Integration API to inject the browser entry into every page without modifying your layouts.
+
+In `astro.config.mjs`:
+
+```js
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+    integrations: [
+        {
+            name: 'rehype-clients',
+            hooks: {
+                'astro:config:setup': ({ injectScript }) => {
+                    injectScript(
+                        'page',
+                        `import '/src/scripts/rehype-clients.js';`
+                    );
+                }
+            }
+        }
+    ]
+});
+```
+
+The `page` stage injects the script into every page, allowing Astro and Vite to bundle its dependencies.
+
+This approach is useful when you want to load the clients globally through Astro configuration.
+
+  </TabItem>
+  <TabItem label="Dedicated integrations">
+
+Three.js and YouTube also provide Astro integrations (`rehype-three/astro` and `rehype-youtube/astro`) that load their clients automatically.
+
+Register them in `astro.config.mjs`:
+
+```js
+import { defineConfig } from 'astro/config';
+import rehypeThree from 'rehype-three/astro';
+import rehypeYoutube from 'rehype-youtube/astro';
+
+export default defineConfig({
+    integrations: [
+        rehypeThree(),
+        rehypeYoutube()
+    ]
+});
+```
+
+When using these integrations, remove the corresponding client imports from your own browser entry to avoid loading them twice.
+
+  </TabItem>
+</Tabs>
 
   </TabItem>
   <TabItem label="Next.js">
@@ -54,11 +117,11 @@ In `src/components/RehypeClients.jsx`, load the entry from a client component af
 import { useEffect } from 'react';
 
 export function RehypeClients() {
-  useEffect(() => {
-    void import('../scripts/rehype-clients.js');
-  }, []);
+    useEffect(() => {
+        void import('../scripts/rehype-clients.js');
+    }, []);
 
-  return null;
+    return null;
 }
 ```
 
@@ -86,3 +149,5 @@ Unified runs the Markdown pipeline but does not load browser scripts for the ren
 
   </TabItem>
 </Tabs>
+
+**Important:** These approaches load clients globally or per layout. They do not automatically detect which Rehype plugins are used on each individual page. If you only want a client on pages containing its corresponding content, manage the entry loading at the page or layout level.

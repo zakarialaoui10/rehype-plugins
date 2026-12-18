@@ -1,0 +1,867 @@
+<SYSTEM>This is the abridged developer documentation for Rehype plugins</SYSTEM>
+
+# About
+
+> A collection of rehype plugins for embedding interactive and structured content in Markdown, built on top of ZikoJS.
+
+## About this collection [Section titled “About this collection”](#about-this-collection) These plugins add interactive and structured content to Markdown and MDX through Rehype. They transform fenced code blocks into HTML and, when needed, load a browser-side runtime. 1. Install the plugin you need. 2. Register it in your Rehype pipeline after Markdown is converted to HAST. 3. Add that plugin’s fenced code block to your Markdown. ## Plugins and features [Section titled “Plugins and features”](#plugins-and-features) [Mind Elixir](/plugins/mind-elixir/)Turn Markdown-friendly text or data into editable mind maps. [PDF](/plugins/pdf/)Embed PDF documents with the browser's built-in viewer. [Three.js](/plugins/three/)Create interactive 3D scenes from structured data. [Lottie](/plugins/lottie/)Embed interactive Lottie animations from JSON data or URLs. [YouTube](/plugins/youtube/)Add lazy-loaded video and playlist embeds with player options. [Gist](/plugins/gist/)Embed public GitHub Gists in isolated, lazy-loaded frames. [Glimpse](/plugins/glimpse/)Render interactive Glimpse components from YAML configuration. Each plugin page includes setup for Astro, Next.js, Gatsby, and Unified, plus its syntax, options, and a code-and-result example. For locally bundled browser clients, see [Client setup](/advanced/client-setup/).
+
+# Client setup
+
+> Configure CDN or locally bundled browser clients for Rehype plugins.
+
+`useCdn` is a per-plugin option, not a global setting. For Mind Elixir, Three.js, YouTube, and Glimpse, it defaults to `true`: the plugin injects its browser client from a CDN when its content is present. This is the simplest setup and requires a network connection when the page loads. Set `useCdn: false` in that plugin’s Rehype options to stop automatic CDN injection. You must then bundle and load the matching client yourself. Mind Elixir and Glimpse also need their stylesheets. PDF and Gist have no `useCdn` option because they do not inject a browser client. Choose one configuration per plugin: 
+```js
+rehypeMindElixir({ useCdn: true }); // CDN client (the default)
+rehypeMindElixir({ useCdn: false }); // load the client from your app
+```
+ Create a browser entry file and import only the clients for plugins you use: src/scripts/rehype-clients.js 
+```js
+import 'mind-elixir/style';
+import 'rehype-mind-elixir/client';
+import 'rehype-three/client';
+import 'rehype-youtube/client';
+import 'rehype-glimpse/style';
+import 'rehype-glimpse/client';
+```
+ Load that entry in the browser in your application: * Astro Astro provides several ways to load locally bundled clients. * Layout Import the browser entry from a `<script>` in your shared layout. Astro bundles the entry and loads it on pages using that layout. In `src/layouts/BaseLayout.astro`: 
+    ```astro
+    <script>
+        import '../scripts/rehype-clients.js';
+    </script>
+    ```
+ This approach is recommended when you want control over which layouts load the clients. * Integration You can use Astro’s Integration API to inject the browser entry into every page without modifying your layouts. In `astro.config.mjs`: 
+    ```js
+    import { defineConfig } from 'astro/config';
+
+
+    export default defineConfig({
+        integrations: [
+            {
+                name: 'rehype-clients',
+                hooks: {
+                    'astro:config:setup': ({ injectScript }) => {
+                        injectScript(
+                            'page',
+                            `import '/src/scripts/rehype-clients.js';`
+                        );
+                    }
+                }
+            }
+        ]
+    });
+    ```
+ The `page` stage injects the script into every page, allowing Astro and Vite to bundle its dependencies. This approach is useful when you want to load the clients globally through Astro configuration. * Dedicated integrations Three.js and YouTube also provide Astro integrations (`rehype-three/astro` and `rehype-youtube/astro`) that load their clients automatically. Register them in `astro.config.mjs`: 
+    ```js
+    import { defineConfig } from 'astro/config';
+    import rehypeThree from 'rehype-three/astro';
+    import rehypeYoutube from 'rehype-youtube/astro';
+
+
+    export default defineConfig({
+        integrations: [
+            rehypeThree(),
+            rehypeYoutube()
+        ]
+    });
+    ```
+ When using these integrations, remove the corresponding client imports from your own browser entry to avoid loading them twice. * Next.js Import the browser entry from a `<script>` in your shared layout. Astro bundles the entry and loads it on pages using that layout. In `src/layouts/BaseLayout.astro`: 
+  ```astro
+  <script>
+      import '../scripts/rehype-clients.js';
+  </script>
+  ```
+ This approach is recommended when you want control over which layouts load the clients. * Gatsby You can use Astro’s Integration API to inject the browser entry into every page without modifying your layouts. In `astro.config.mjs`: 
+  ```js
+  import { defineConfig } from 'astro/config';
+
+
+  export default defineConfig({
+      integrations: [
+          {
+              name: 'rehype-clients',
+              hooks: {
+                  'astro:config:setup': ({ injectScript }) => {
+                      injectScript(
+                          'page',
+                          `import '/src/scripts/rehype-clients.js';`
+                      );
+                  }
+              }
+          }
+      ]
+  });
+  ```
+ The `page` stage injects the script into every page, allowing Astro and Vite to bundle its dependencies. This approach is useful when you want to load the clients globally through Astro configuration. * Unified or other Three.js and YouTube also provide Astro integrations (`rehype-three/astro` and `rehype-youtube/astro`) that load their clients automatically. Register them in `astro.config.mjs`: 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeThree from 'rehype-three/astro';
+  import rehypeYoutube from 'rehype-youtube/astro';
+
+
+  export default defineConfig({
+      integrations: [
+          rehypeThree(),
+          rehypeYoutube()
+      ]
+  });
+  ```
+ When using these integrations, remove the corresponding client imports from your own browser entry to avoid loading them twice. * Layout In `src/components/RehypeClients.jsx`, load the entry from a client component after hydration. The plugin clients use browser APIs and should not run during server rendering: 
+  ```jsx
+  'use client';
+
+
+  import { useEffect } from 'react';
+
+
+  export function RehypeClients() {
+      useEffect(() => {
+          void import('../scripts/rehype-clients.js');
+      }, []);
+
+
+      return null;
+  }
+  ```
+ Mount this component once in your root layout. If your framework requires global styles to be imported separately, add the Mind Elixir and Glimpse styles to your global stylesheet. * Integration Import the entry from Gatsby’s browser-only `gatsby-browser.js` file at the project root: 
+  ```js
+  import './src/scripts/rehype-clients.js';
+  ```
+ * Dedicated integrations Import the entry from your app’s browser JavaScript entry, bundle it with your app, and load the generated file from the page: 
+  ```html
+  <script type="module" src="/assets/rehype-clients.js"></script>
+  ```
+ Unified runs the Markdown pipeline but does not load browser scripts for the rendered page. **Important:** These approaches load clients globally or per layout. They do not automatically detect which Rehype plugins are used on each individual page. If you only want a client on pages containing its corresponding content, manage the entry loading at the page or layout level.
+
+# Gist
+
+> Embed public GitHub Gists in Markdown using rehype-gist.
+
+`rehype-gist` embeds a public GitHub Gist in a lazy-loaded iframe. It does not inject a client script or stylesheet. ## Install [Section titled “Install”](#install) * npm 
+  ```sh
+  npm i rehype-gist
+  ```
+ * pnpm 
+  ```sh
+  pnpm add rehype-gist
+  ```
+ * yarn 
+  ```sh
+  yarn add rehype-gist
+  ```
+ ## Configure [Section titled “Configure”](#configure) * Astro 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeGist from 'rehype-gist';
+
+
+  export default defineConfig({
+    markdown: {
+      rehypePlugins: [rehypeGist],
+    },
+  });
+  ```
+ * Next.js 
+  ```js
+  import createMDX from '@next/mdx';
+  import rehypeGist from 'rehype-gist';
+
+
+  const withMDX = createMDX({
+    options: {
+      rehypePlugins: [rehypeGist],
+    },
+  });
+
+
+  export default withMDX({
+    pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  });
+  ```
+ * Gatsby 
+  ```js
+  import rehypeGist from 'rehype-gist';
+
+
+  export default {
+    plugins: [
+      {
+        resolve: 'gatsby-plugin-mdx',
+        options: {
+          mdxOptions: {
+            rehypePlugins: [rehypeGist],
+          },
+        },
+      },
+    ],
+  };
+  ```
+ * Unified Run the plugin after `remark-rehype`, which converts Markdown to HAST: 
+  ```js
+  import { unified } from 'unified';
+  import remarkParse from 'remark-parse';
+  import remarkRehype from 'remark-rehype';
+  import rehypeGist from 'rehype-gist';
+  import rehypeStringify from 'rehype-stringify';
+
+
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeGist)
+    .use(rehypeStringify);
+  ```
+ ## Example [Section titled “Example”](#example) This block selects the `reducer.js` file from a public Gist: 
+````md
+```gist
+url: https://gist.github.com/zakarialaoui10/5b6bbde07c58b67e81e2d137ed5469f0
+file: reducer.js
+height: 400px
+```
+````
+ ### Result [Section titled “Result”](#result) [GitHub Gist 5b6bbde07c58b67e81e2d137ed5469f0](https://gist.github.com/5b6bbde07c58b67e81e2d137ed5469f0.pibb?file=reducer.js) ## Options [Section titled “Options”](#options) | Field | Required | Default | Description | | -------- | -------- | --------- | -------------------------------------------------------------------------------------------- | | `url` | Yes | — | Public HTTPS URL on `gist.github.com`. A URL can be the whole block instead of using fields. | | `file` | No | All files | Filename to display from the Gist. | | `height` | No | `400px` | Positive CSS length, such as `500px`, `50vh`, or `100%`. Unitless numbers are pixels. | Gists are rendered by GitHub’s `.pibb` view, so a connection to GitHub is required. This plugin has no `useCdn` setting because it does not need a browser runtime.
+
+# Glimpse
+
+> Render interactive Glimpse components from Markdown using rehype-glimpse.
+
+`rehype-glimpse` turns a `glimpse` code block into a Zextra Glimpse component. ## Install [Section titled “Install”](#install) * npm 
+  ```sh
+  npm i rehype-glimpse
+  ```
+ * pnpm 
+  ```sh
+  pnpm add rehype-glimpse
+  ```
+ * yarn 
+  ```sh
+  yarn add rehype-glimpse
+  ```
+ ## Configure [Section titled “Configure”](#configure) * Astro 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeGlimpse from 'rehype-glimpse';
+
+
+  export default defineConfig({
+    markdown: {
+      rehypePlugins: [rehypeGlimpse],
+    },
+  });
+  ```
+ * Next.js 
+  ```js
+  import createMDX from '@next/mdx';
+  import rehypeGlimpse from 'rehype-glimpse';
+
+
+  const withMDX = createMDX({
+    options: {
+      rehypePlugins: [rehypeGlimpse],
+    },
+  });
+
+
+  export default withMDX({
+    pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  });
+  ```
+ * Gatsby 
+  ```js
+  import rehypeGlimpse from 'rehype-glimpse';
+
+
+  export default {
+    plugins: [
+      {
+        resolve: 'gatsby-plugin-mdx',
+        options: {
+          mdxOptions: {
+            rehypePlugins: [rehypeGlimpse],
+          },
+        },
+      },
+    ],
+  };
+  ```
+ * Unified 
+  ```js
+  import { unified } from 'unified';
+  import remarkParse from 'remark-parse';
+  import remarkRehype from 'remark-rehype';
+  import rehypeGlimpse from 'rehype-glimpse';
+  import rehypeStringify from 'rehype-stringify';
+
+
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeGlimpse)
+    .use(rehypeStringify);
+  ```
+ ## Example [Section titled “Example”](#example) Write YAML options in a `glimpse` block: 
+````md
+```glimpse
+label: Explore
+```
+````
+ ### Result [Section titled “Result”](#result) ## Runtime options [Section titled “Runtime options”](#runtime-options) The `useCdn` option controls whether the plugin injects Glimpse’s stylesheet and browser module: * CDN (default) The default is `useCdn: true`. The generated page imports the style and component from `esm.sh`, so it needs an internet connection. 
+  ```js
+  rehypeGlimpse()
+  ```
+ * Self-hosted Set `useCdn: false` to stop the automatic CDN imports: 
+  ```js
+  rehypeGlimpse({ useCdn: false })
+  ```
+ The plugin still creates the component placeholder, but does not bundle a local replacement. Your application must provide a compatible Glimpse client and stylesheet. The YAML fields are passed to Zextra’s `Glimpse` component. `label` supplies its label; other supported component options are forwarded.
+
+# Lottie
+
+> Embed Lottie animations in Markdown with rehype-lottie.
+
+`rehype-lottie` renders Lottie animations from a JSON file URL or inline animation data. ## Install [Section titled “Install”](#install) * npm 
+  ```sh
+  npm i rehype-lottie
+  ```
+ * pnpm 
+  ```sh
+  pnpm add rehype-lottie
+  ```
+ * yarn 
+  ```sh
+  yarn add rehype-lottie
+  ```
+ ## Configure [Section titled “Configure”](#configure) * Astro 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeLottie from 'rehype-lottie';
+
+
+  export default defineConfig({
+      markdown: {
+          rehypePlugins: [rehypeLottie],
+      },
+  });
+  ```
+ * Next.js 
+  ```js
+  import createMDX from '@next/mdx';
+  import rehypeLottie from 'rehype-lottie';
+
+
+  const withMDX = createMDX({
+      options: {
+          rehypePlugins: [rehypeLottie],
+      },
+  });
+
+
+  export default withMDX({
+      pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  });
+  ```
+ * Gatsby 
+  ```js
+  import rehypeLottie from 'rehype-lottie';
+
+
+  export default {
+      plugins: [
+          {
+              resolve: 'gatsby-plugin-mdx',
+              options: {
+                  mdxOptions: {
+                      rehypePlugins: [rehypeLottie],
+                  },
+              },
+          },
+      ],
+  };
+  ```
+ * Unified 
+  ```js
+  import { unified } from 'unified';
+  import remarkParse from 'remark-parse';
+  import remarkRehype from 'remark-rehype';
+  import rehypeLottie from 'rehype-lottie';
+  import rehypeStringify from 'rehype-stringify';
+
+
+  const processor = unified()
+      .use(remarkParse)
+      .use(remarkRehype)
+      .use(rehypeLottie)
+      .use(rehypeStringify);
+  ```
+ ## Runtime options [Section titled “Runtime options”](#runtime-options) `useCdn` defaults to `true`, loading the Lottie browser client from `esm.sh` when an animation is present. To bundle the client locally, set `useCdn` to `false`. In Astro, add the integration: 
+```js
+import { defineConfig } from 'astro/config';
+import rehypeLottie from 'rehype-lottie';
+import rehypeLottieAstro from 'rehype-lottie/astro';
+
+
+export default defineConfig({
+    markdown: {
+        rehypePlugins: [[rehypeLottie, { useCdn: false }]],
+    },
+    integrations: [rehypeLottieAstro],
+});
+```
+ For other bundlers, import `rehype-lottie/client` from your browser entry point. ## JSON file URL [Section titled “JSON file URL”](#json-file-url) The recommended approach is to reference an external or locally hosted Lottie JSON file using the `url` property. 
+````md
+```lottie
+url: https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
+```
+````
+ Relative paths and absolute HTTP(S) URLs are supported. For cross-origin URLs, the host must allow browser access through CORS. Using a URL is generally preferable because it keeps animation data separate from your Markdown content, makes files easier to maintain and reuse, and avoids embedding large JSON objects directly in documents. ## Inline animation data [Section titled “Inline animation data”](#inline-animation-data) Alternatively, you can provide the animation JSON directly using the `data` property: 
+````md
+```lottie
+data: {
+    "v": "5.12.2",
+    "fr": 30,
+    "ip": 0,
+    "op": 60,
+    "w": 100,
+    "h": 100,
+    "nm": "Loader",
+    "ddd": 0,
+    "assets": [],
+    "layers": []
+}
+```
+````
+ The animation object must include the following properties: * `v`: Lottie format version. * `fr`: Frame rate. * `ip`: Initial frame. * `op`: Final frame. * `layers`: Animation layers.
+
+# Mind Elixir
+
+> Create interactive Mind Elixir maps from Markdown with rehype-mind-elixir.
+
+`rehype-mind-elixir` transforms `mind-elixir` code blocks into interactive Mind Elixir maps. ## Install [Section titled “Install”](#install) * npm 
+  ```sh
+  npm i rehype-mind-elixir
+  ```
+ * pnpm 
+  ```sh
+  pnpm add rehype-mind-elixir
+  ```
+ * yarn 
+  ```sh
+  yarn add rehype-mind-elixir
+  ```
+ ## Configure [Section titled “Configure”](#configure) * Astro 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeMindElixir from 'rehype-mind-elixir';
+
+
+  export default defineConfig({
+    markdown: {
+      rehypePlugins: [rehypeMindElixir],
+    },
+  });
+  ```
+ * Next.js 
+  ```js
+  import createMDX from '@next/mdx';
+  import rehypeMindElixir from 'rehype-mind-elixir';
+
+
+  const withMDX = createMDX({
+    options: {
+      rehypePlugins: [rehypeMindElixir],
+    },
+  });
+
+
+  export default withMDX({
+    pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  });
+  ```
+ * Gatsby 
+  ```js
+  import rehypeMindElixir from 'rehype-mind-elixir';
+
+
+  export default {
+    plugins: [
+      {
+        resolve: 'gatsby-plugin-mdx',
+        options: {
+          mdxOptions: {
+            rehypePlugins: [rehypeMindElixir],
+          },
+        },
+      },
+    ],
+  };
+  ```
+ * Unified 
+  ```js
+  import { unified } from 'unified';
+  import remarkParse from 'remark-parse';
+  import remarkRehype from 'remark-rehype';
+  import rehypeMindElixir from 'rehype-mind-elixir';
+  import rehypeStringify from 'rehype-stringify';
+
+
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeMindElixir)
+    .use(rehypeStringify);
+  ```
+ ## Runtime options [Section titled “Runtime options”](#runtime-options) `useCdn` defaults to `true`, which injects Mind Elixir’s stylesheet and browser runtime from `esm.sh`. This is the simplest setup but needs a network connection at runtime. To bundle those resources with your app, set `useCdn: false`: 
+```js
+rehypeMindElixir({ useCdn: false })
+```
+ Then import the local client and stylesheet from your browser entry point: 
+```js
+import 'mind-elixir/style';
+import 'rehype-mind-elixir/client';
+```
+ ## Example [Section titled “Example”](#example) Indentation describes the parent-child relationships. An optional YAML section before `---` configures the map: 
+````md
+```mind-elixir
+height: 400px
+width: 100%
+---
+- ZikoJS
+  - Core
+  - Addons
+  - Integrations
+```
+````
+ ### Result [Section titled “Result”](#result) The map body supports plain text, Mind Elixir JSON, and JSON-like data. YAML is for the optional configuration section only.
+
+# PDF
+
+> Display PDF documents in Markdown with the browser's built-in viewer.
+
+`rehype-pdf` turns a `pdf` code block into an iframe using the browser’s built-in PDF viewer. ## Install [Section titled “Install”](#install) * npm 
+  ```sh
+  npm i rehype-pdf
+  ```
+ * pnpm 
+  ```sh
+  pnpm add rehype-pdf
+  ```
+ * yarn 
+  ```sh
+  yarn add rehype-pdf
+  ```
+ ## Configure [Section titled “Configure”](#configure) * Astro 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypePdf from 'rehype-pdf';
+
+
+  export default defineConfig({
+    markdown: {
+      rehypePlugins: [rehypePdf],
+    },
+  });
+  ```
+ * Next.js 
+  ```js
+  import createMDX from '@next/mdx';
+  import rehypePdf from 'rehype-pdf';
+
+
+  const withMDX = createMDX({
+    options: {
+      rehypePlugins: [rehypePdf],
+    },
+  });
+
+
+  export default withMDX({
+    pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  });
+  ```
+ * Gatsby 
+  ```js
+  import rehypePdf from 'rehype-pdf';
+
+
+  export default {
+    plugins: [
+      {
+        resolve: 'gatsby-plugin-mdx',
+        options: {
+          mdxOptions: {
+            rehypePlugins: [rehypePdf],
+          },
+        },
+      },
+    ],
+  };
+  ```
+ * Unified Register the plugin after `remark-rehype`, which converts Markdown to HAST: 
+  ```js
+  import { unified } from 'unified';
+  import remarkParse from 'remark-parse';
+  import remarkRehype from 'remark-rehype';
+  import rehypePdf from 'rehype-pdf';
+  import rehypeStringify from 'rehype-stringify';
+
+
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypePdf)
+    .use(rehypeStringify);
+  ```
+ ## Example [Section titled “Example”](#example) 
+````md
+```pdf
+url: https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf
+width: 100%
+height: 500px
+```
+````
+ ### Result [Section titled “Result”](#result) [PDF document](https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf) ## Options [Section titled “Options”](#options) | Field | Required | Default | Description | | -------- | -------- | ------- | ------------------------------------------------- | | `url` | Yes | — | Relative or absolute HTTP(S) URL to the PDF. | | `width` | No | `100%` | Positive CSS length; unitless numbers are pixels. | | `height` | No | `700px` | Positive CSS length; unitless numbers are pixels. | No client JavaScript or `useCdn` option is needed. The plugin creates a regular iframe; the browser handles PDF display and controls.
+
+# Three.js
+
+> Render interactive Three.js scenes in Markdown with rehype-three.
+
+`rehype-three` creates interactive Three.js scenes from either an inline scene object or a URL to a JSON scene. Both inputs use the format produced by Three.js `Object3D.toJSON()`. ## Install [Section titled “Install”](#install) * npm 
+  ```sh
+  npm i rehype-three
+  ```
+ * pnpm 
+  ```sh
+  pnpm add rehype-three
+  ```
+ * yarn 
+  ```sh
+  yarn add rehype-three
+  ```
+ ## Configure [Section titled “Configure”](#configure) * Astro 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeThree from 'rehype-three';
+
+
+  export default defineConfig({
+    markdown: {
+      rehypePlugins: [rehypeThree],
+    },
+  });
+  ```
+ * Next.js 
+  ```js
+  import createMDX from '@next/mdx';
+  import rehypeThree from 'rehype-three';
+
+
+  const withMDX = createMDX({
+    options: {
+      rehypePlugins: [rehypeThree],
+    },
+  });
+
+
+  export default withMDX({
+    pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  });
+  ```
+ * Gatsby 
+  ```js
+  import rehypeThree from 'rehype-three';
+
+
+  export default {
+    plugins: [
+      {
+        resolve: 'gatsby-plugin-mdx',
+        options: {
+          mdxOptions: {
+            rehypePlugins: [rehypeThree],
+          },
+        },
+      },
+    ],
+  };
+  ```
+ * Unified 
+  ```js
+  import { unified } from 'unified';
+  import remarkParse from 'remark-parse';
+  import remarkRehype from 'remark-rehype';
+  import rehypeThree from 'rehype-three';
+  import rehypeStringify from 'rehype-stringify';
+
+
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeThree)
+    .use(rehypeStringify);
+  ```
+ ## Runtime options [Section titled “Runtime options”](#runtime-options) `useCdn` defaults to `true`, which injects the Three.js browser runtime from `esm.sh` when a scene is present. This is the simplest setup but needs a network connection at runtime. To bundle the runtime locally, set `useCdn: false`. In Astro, add the integration: 
+```js
+import { defineConfig } from 'astro/config';
+import rehypeThree from 'rehype-three';
+import rehypeThreeAstro from 'rehype-three/astro';
+
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [[rehypeThree, { useCdn: false }]],
+  },
+  integrations: [rehypeThreeAstro],
+});
+```
+ In other bundlers, import `rehype-three/client` from your browser entry point. ## Inline scene object [Section titled “Inline scene object”](#inline-scene-object) Set `data` to a Three.js scene object in the `three` block. The client adds a camera and lights if they are missing: 
+````md
+```three
+data : {
+  metadata: { version: 4.7, type: "Object", generator: "Object3D.toJSON" },
+  geometries: [
+    { uuid: "box-geometry", type: "BoxGeometry", width: 1, height: 1, depth: 1 }
+  ],
+  materials: [
+    { uuid: "box-material", type: "MeshStandardMaterial", color: 16753920 }
+  ],
+  object: {
+    uuid: "scene",
+    type: "Scene",
+    children: [
+      {
+        uuid: "box",
+        type: "Mesh",
+        geometry: "box-geometry",
+        material: "box-material"
+      }
+    ]
+  }
+}
+```
+````
+ ### Result [Section titled “Result”](#result) ## JSON file URL [Section titled “JSON file URL”](#json-file-url) Alternatively, set `url` to the JSON file’s URL: 
+````md
+```three
+url : /scenes/room.json
+```
+````
+ The JSON must use Three.js `Object3D.toJSON()` format, and cross-origin hosts must allow browser access. The `data` value is parsed as data, not executed as JavaScript.
+
+# YouTube
+
+> Embed lazy-loading YouTube videos and playlists with rehype-youtube.
+
+`rehype-youtube` transforms a `youtube` block into a lightweight [`lite-youtube-embed`](https://github.com/paulirish/lite-youtube-embed) player. ## Install [Section titled “Install”](#install) * npm 
+  ```sh
+  npm i rehype-youtube
+  ```
+ * pnpm 
+  ```sh
+  pnpm add rehype-youtube
+  ```
+ * yarn 
+  ```sh
+  yarn add rehype-youtube
+  ```
+ ## Configure [Section titled “Configure”](#configure) * Astro 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeYoutube from 'rehype-youtube';
+
+
+  export default defineConfig({
+    markdown: {
+      rehypePlugins: [rehypeYoutube],
+    },
+  });
+  ```
+ * Next.js 
+  ```js
+  import createMDX from '@next/mdx';
+  import rehypeYoutube from 'rehype-youtube';
+
+
+  const withMDX = createMDX({
+    options: {
+      rehypePlugins: [rehypeYoutube],
+    },
+  });
+
+
+  export default withMDX({
+    pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  });
+  ```
+ * Gatsby 
+  ```js
+  import rehypeYoutube from 'rehype-youtube';
+
+
+  export default {
+    plugins: [
+      {
+        resolve: 'gatsby-plugin-mdx',
+        options: {
+          mdxOptions: {
+            rehypePlugins: [rehypeYoutube],
+          },
+        },
+      },
+    ],
+  };
+  ```
+ * Unified 
+  ```js
+  import { unified } from 'unified';
+  import remarkParse from 'remark-parse';
+  import remarkRehype from 'remark-rehype';
+  import rehypeYoutube from 'rehype-youtube';
+  import rehypeStringify from 'rehype-stringify';
+
+
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeYoutube)
+    .use(rehypeStringify);
+  ```
+ ## Runtime options [Section titled “Runtime options”](#runtime-options) `useCdn` defaults to `true`, which injects the browser client from `esm.sh` when a YouTube block is present. This is the simplest setup but needs a network connection at runtime. To bundle the client locally, set `useCdn: false`. For Astro, add the integration: 
+```js
+import { defineConfig } from 'astro/config';
+import rehypeYoutube from 'rehype-youtube';
+import rehypeYoutubeAstro from 'rehype-youtube/astro';
+
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [[rehypeYoutube, { useCdn: false }]],
+  },
+  integrations: [rehypeYoutubeAstro],
+});
+```
+ For other bundlers, import `rehype-youtube/client` from your browser entry point. ## Embed examples [Section titled “Embed examples”](#embed-examples) The plugin accepts a video ID, a supported YouTube URL, or a playlist/user-upload list: * Video ID **Markdown** 
+  ````md
+  ```youtube
+  id: 543SX_IXbjY
+  title: Video preview
+  start: 30
+  hl: fr
+  controls: true
+  ```
+  ````
+ **Result** * Video URL **Markdown** 
+  ````md
+  ```youtube
+  url: https://www.youtube.com/watch?v=543SX_IXbjY
+  title: Video preview
+  ```
+  ````
+ **Result** * Playlist or channel Both `list` and `listType` are required; they can be used without a video ID: **Markdown** 
+  ````md
+  ```youtube
+  listType: playlist
+  list: PLC77007E23FF423C6
+  title: Tutorials
+  ```
+  ````
+ **Result** [Tutorials](https://www.youtube.com/embed?list=PLC77007E23FF423C6\&listType=playlist) `listType` accepts `playlist` or `user_uploads`. YouTube’s former `search` value is no longer supported. ## Options [Section titled “Options”](#options) | Field | Default | Description | | ------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | | `id` / `url` | — | Use one to identify a video. Supported URLs include watch, short, embed, live, and `youtu.be` links. | | `list` + `listType` | — | Alternative video source for a playlist or a user’s uploads. `listType` is `playlist` or `user_uploads`. | | `title` | Video title based on ID | Preview and player title. | | `poster` | YouTube thumbnail | Optional poster image URL for a video. | | `autoplay` | `false` | Activate playback immediately. Use `true` or `false`; browser policies may require muted playback or interaction. | | `start` / `starts` | Beginning | Start time in non-negative integer seconds. `starts` is a legacy alias. | | `end` | Video end | Stop time in seconds; must be greater than the start time when both are set. | | `muted` | `false` | Mute playback. Use `true` or `false`. | | `cc_lang_pref` | YouTube preference | Preferred caption language (ISO 639-1 or BCP 47). | | `cc_load_policy` | YouTube preference | Show captions by default. Use `true` or `false`. | | `color` | `red` | Progress-bar color: `red` or `white`. | | `controls` | `true` | Show player controls. Use `true` or `false`. | | `disablekb` | `false` | Disable keyboard controls. Use `true` or `false`. | | `enablejsapi` | `false` | Enable the IFrame Player API. Use `true` or `false`. | | `fs` | `true` | Show the fullscreen button. Use `true` or `false`. | | `hl` | YouTube preference | Player interface language or locale. | | `iv_load_policy` | `1` | Annotation display: `1` or `3`. | | `loop` | `false` | Repeat playback. Use `true` or `false`. For a single video, set `playlist` to the same video ID. | | `modestbranding` | — | Deprecated by YouTube and has no effect. | | `origin` | Current page | HTTP(S) origin for IFrame API embeds. | | `playlist` | — | Comma-separated video IDs to play after the initial video. | | `playsinline` | `true` | Inline playback on supported mobile browsers. Use `true` or `false`. | | `rel` | `true` | Show related videos; `false` limits them to the same channel. | | `widget_referrer` | — | HTTP(S) page URL used for YouTube Analytics when embedded in a widget. | These settings follow [YouTube’s player parameter documentation](https://developers.google.com/youtube/player_parameters?hl=fr#Parameters). `title` and `poster` configure the lightweight preview; the other supported fields are passed to the player. A native lazy iframe is used when a playlist has no single video ID or when settings override values managed by `lite-youtube-embed`.

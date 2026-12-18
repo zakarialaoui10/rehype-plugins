@@ -19,6 +19,7 @@ import starlightThemeMdbook from 'starlight-theme-mdbook';
 
 import starlightLlmsTxt from 'starlight-llms-txt'
 import starlightPageActions from 'starlight-page-actions'
+import starlightUiTweaks from 'starlight-ui-tweaks'
 
 const SITE = 'https://zikojs-rehype-plugins.vercel.app/'
 
@@ -53,6 +54,46 @@ export default defineConfig({
         position: "table-of-contents",
       }),
       starlightLlmsTxt(),
+      starlightUiTweaks({
+        footer: {
+          showSocialIcons: true,
+          copyright: "zikojs",
+          firstColumn: {
+            title: "Ecosystem",
+            links: [
+              { label: "Unified", href: "https://unifiedjs.com/" },
+              { label: "Rehype", href: "https://github.com/rehypejs/rehype" },
+              { label: "Zikojs", href: "https://github.com/zikojs" },
+            ],
+          },
+          secondColumn: {
+            title: "Plugins",
+            links: [
+              { label: "Mind Elixir", href: "/plugins/mind-elixir" },
+              { label: "Lottie", href: "/plugins/lottie" },
+              { label: "Youtube", href: "/plugins/youtube" },
+              { label: "Threejs", href: "/plugins/three" },
+            ],
+          },
+          thirdColumn: {
+            title: "Support",
+            links: [
+              // { label: "Help Center", href: "/help" },
+              // { label: "Community", href: "/community" },
+              // { label: "Contact", href: "/contact" },
+              { label : 'Ko-Fi', href : 'https://ko-fi.com/zakariaelalaoui'}
+            ],
+          },
+          fourthColumn: {
+            title: "About",
+            links: [
+              // { label: "About", href: "/about" },
+              // { label: "Blog", href: "/blog" },
+              // { label: "Careers", href: "/careers" },
+            ],
+          },
+        },
+      }),
     ],
     social: [
       {
@@ -78,5 +119,16 @@ export default defineConfig({
   rehypeThreeAstro, 
   rehypeYoutubeAstro,
   rehypeLottieAstro,
+  {
+            name: 'rehype-clients',
+            hooks: {
+                'astro:config:setup': ({ injectScript }) => {
+                    injectScript(
+                        'page',
+                        `import 'rehype-youtube/style';`
+                    );
+                }
+            }
+        }
 ],
 });
