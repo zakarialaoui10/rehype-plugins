@@ -11,12 +11,35 @@ rehypeMindElixir({ useCdn: true }); // CDN client (the default)
 rehypeMindElixir({ useCdn: false }); // load the client from your app
 ```
 
-Create a browser entry file and export function RehypeClients() {
-  useEffect(() => {
-    void import('../scripts/rehype-clients.js');
-  }, []);
+Create a browser entry file and export default defineConfig({
+    integrations: [
+        {
+            name: 'rehype-clients',
+            hooks: {
+                'astro:config:setup': ({ injectScript }) => {
+                    injectScript(
+                        'page',
+                        `export default defineConfig({
+    integrations: [
+        rehypeThree(),
+        rehypeYoutube()
+    ]
+});
+```
 
-  return null;
+When using these integrations, remove the corresponding client imports from your own browser entry to avoid loading them twice.
+
+  In `src/components/RehypeClients.jsx`, load the entry from a client component after hydration. The plugin clients use browser APIs and should not run during server rendering:
+
+```jsx
+'use client';
+
+export function RehypeClients() {
+    useEffect(() => {
+        void import('../scripts/rehype-clients.js');
+    }, []);
+
+    return null;
 }
 ```
 
@@ -35,3 +58,5 @@ import './src/scripts/rehype-clients.js';
 ```
 
 Unified runs the Markdown pipeline but does not load browser scripts for the rendered page.
+
+  **Important:** These approaches load clients globally or per layout. They do not automatically detect which Rehype plugins are used on each individual page. If you only want a client on pages containing its corresponding content, manage the entry loading at the page or layout level.

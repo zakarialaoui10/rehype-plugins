@@ -24,13 +24,89 @@ import 'rehype-youtube/client';
 import 'rehype-glimpse/style';
 import 'rehype-glimpse/client';
 ```
- Load that entry in the browser in your application: * Astro In `src/layouts/BaseLayout.astro`, import the entry from a `<script>` so Astro bundles it for the browser: 
+ Load that entry in the browser in your application: * Astro Astro provides several ways to load locally bundled clients. * Layout Import the browser entry from a `<script>` in your shared layout. Astro bundles the entry and loads it on pages using that layout. In `src/layouts/BaseLayout.astro`: 
+    ```astro
+    <script>
+        import '../scripts/rehype-clients.js';
+    </script>
+    ```
+ This approach is recommended when you want control over which layouts load the clients. * Integration You can use Astro’s Integration API to inject the browser entry into every page without modifying your layouts. In `astro.config.mjs`: 
+    ```js
+    import { defineConfig } from 'astro/config';
+
+
+    export default defineConfig({
+        integrations: [
+            {
+                name: 'rehype-clients',
+                hooks: {
+                    'astro:config:setup': ({ injectScript }) => {
+                        injectScript(
+                            'page',
+                            `import '/src/scripts/rehype-clients.js';`
+                        );
+                    }
+                }
+            }
+        ]
+    });
+    ```
+ The `page` stage injects the script into every page, allowing Astro and Vite to bundle its dependencies. This approach is useful when you want to load the clients globally through Astro configuration. * Dedicated integrations Three.js and YouTube also provide Astro integrations (`rehype-three/astro` and `rehype-youtube/astro`) that load their clients automatically. Register them in `astro.config.mjs`: 
+    ```js
+    import { defineConfig } from 'astro/config';
+    import rehypeThree from 'rehype-three/astro';
+    import rehypeYoutube from 'rehype-youtube/astro';
+
+
+    export default defineConfig({
+        integrations: [
+            rehypeThree(),
+            rehypeYoutube()
+        ]
+    });
+    ```
+ When using these integrations, remove the corresponding client imports from your own browser entry to avoid loading them twice. * Next.js Import the browser entry from a `<script>` in your shared layout. Astro bundles the entry and loads it on pages using that layout. In `src/layouts/BaseLayout.astro`: 
   ```astro
   <script>
-    import '../scripts/rehype-clients.js';
+      import '../scripts/rehype-clients.js';
   </script>
   ```
- Three.js and YouTube also provide Astro integrations (`rehype-three/astro` and `rehype-youtube/astro`) that load their clients for you. Use those instead of importing those two clients in your own entry. * Next.js In `src/components/RehypeClients.jsx`, load the entry from a client component after hydration. The plugin clients use browser APIs and should not run during server rendering: 
+ This approach is recommended when you want control over which layouts load the clients. * Gatsby You can use Astro’s Integration API to inject the browser entry into every page without modifying your layouts. In `astro.config.mjs`: 
+  ```js
+  import { defineConfig } from 'astro/config';
+
+
+  export default defineConfig({
+      integrations: [
+          {
+              name: 'rehype-clients',
+              hooks: {
+                  'astro:config:setup': ({ injectScript }) => {
+                      injectScript(
+                          'page',
+                          `import '/src/scripts/rehype-clients.js';`
+                      );
+                  }
+              }
+          }
+      ]
+  });
+  ```
+ The `page` stage injects the script into every page, allowing Astro and Vite to bundle its dependencies. This approach is useful when you want to load the clients globally through Astro configuration. * Unified or other Three.js and YouTube also provide Astro integrations (`rehype-three/astro` and `rehype-youtube/astro`) that load their clients automatically. Register them in `astro.config.mjs`: 
+  ```js
+  import { defineConfig } from 'astro/config';
+  import rehypeThree from 'rehype-three/astro';
+  import rehypeYoutube from 'rehype-youtube/astro';
+
+
+  export default defineConfig({
+      integrations: [
+          rehypeThree(),
+          rehypeYoutube()
+      ]
+  });
+  ```
+ When using these integrations, remove the corresponding client imports from your own browser entry to avoid loading them twice. * Layout In `src/components/RehypeClients.jsx`, load the entry from a client component after hydration. The plugin clients use browser APIs and should not run during server rendering: 
   ```jsx
   'use client';
 
@@ -39,23 +115,23 @@ import 'rehype-glimpse/client';
 
 
   export function RehypeClients() {
-    useEffect(() => {
-      void import('../scripts/rehype-clients.js');
-    }, []);
+      useEffect(() => {
+          void import('../scripts/rehype-clients.js');
+      }, []);
 
 
-    return null;
+      return null;
   }
   ```
- Mount this component once in your root layout. If your framework requires global styles to be imported separately, add the Mind Elixir and Glimpse styles to your global stylesheet. * Gatsby Import the entry from Gatsby’s browser-only `gatsby-browser.js` file at the project root: 
+ Mount this component once in your root layout. If your framework requires global styles to be imported separately, add the Mind Elixir and Glimpse styles to your global stylesheet. * Integration Import the entry from Gatsby’s browser-only `gatsby-browser.js` file at the project root: 
   ```js
   import './src/scripts/rehype-clients.js';
   ```
- * Unified or other Import the entry from your app’s browser JavaScript entry, bundle it with your app, and load the generated file from the page: 
+ * Dedicated integrations Import the entry from your app’s browser JavaScript entry, bundle it with your app, and load the generated file from the page: 
   ```html
   <script type="module" src="/assets/rehype-clients.js"></script>
   ```
- Unified runs the Markdown pipeline but does not load browser scripts for the rendered page.
+ Unified runs the Markdown pipeline but does not load browser scripts for the rendered page. **Important:** These approaches load clients globally or per layout. They do not automatically detect which Rehype plugins are used on each individual page. If you only want a client on pages containing its corresponding content, manage the entry loading at the page or layout level.
 
 # Gist
 
