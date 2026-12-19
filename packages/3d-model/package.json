@@ -1,0 +1,60 @@
+{
+  "name": "rehype-3d-model",
+  "version": "0.1.0",
+  "description": "A rehype plugin for embedding 3d models in Markdown.",
+  "keywords": [
+    "zikojs",
+    "unified",
+    "rehype",
+    "markdown",
+    "mdx",
+    "3d",
+    "three",
+    "gltf",
+    "glb",
+    "obj",
+    "stl",
+    "fbx"
+  ],
+  "homepage": "https://github.com/zakarialaoui10/rehype-plugins#rehype-plugins",
+  "bugs": {
+    "url": "https://github.com/zakarialaoui10/rehype-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakarialaoui10/rehype-plugins.git",
+    "directory": "packages/3d-model"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "types": "./src/index.d.ts"
+    },
+    "./client": {
+      "import": "./src/client.js"
+    },
+    "./astro": {
+      "import": "./src/astro.js"
+    }
+  },
+  "license": "MIT",
+  "author": "Zakaria Elalaoui",
+  "type": "module",
+  "dependencies": {
+    "three": "0.180.0",
+    "unist-util-visit": "catalog:",
+    "ziko": "catalog:",
+    "yaml": "catalog:"
+  },
+  "devDependencies": {
+    "remark-rehype": "catalog:",
+    "unified": "catalog:",
+    "vitest": "catalog:"
+  },
+  "scripts": {
+    "test": "vitest"
+  }
+}
