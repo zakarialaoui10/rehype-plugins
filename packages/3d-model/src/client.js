@@ -1,3 +1,5 @@
+import { tags } from 'ziko/dom';
+
 import { renderModel } from './renderer.js';
 
 const mounted = new WeakSet();
@@ -16,8 +18,12 @@ async function mount(container) {
   } catch (error) {
     console.error('[rehype-3d-model]', error);
 
-    container.textContent =
-      `Unable to load 3D model: ${error.message}`;
+    container.replaceChildren(
+      tags.p(
+        { role: 'alert' },
+        `Unable to load 3D model: ${error.message}`
+      ).dom
+    );
 
     container.classList.add('rehype-3d-model-error');
   }

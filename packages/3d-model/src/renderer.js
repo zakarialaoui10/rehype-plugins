@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tags } from 'ziko/dom';
 
 import { loadModel } from './loaders/index.js';
 
@@ -31,7 +32,17 @@ export async function renderModel(container, config) {
     ...(cameraConfig.position ?? [4, 3, 5])
   );
 
+  const canvas = tags.canvas({
+    style: {
+      display: 'block',
+      width: '100%',
+      height: '100%',
+    },
+  });
+  canvas.mount(container);
+
   const renderer = new THREE.WebGLRenderer({
+    canvas: canvas.element,
     antialias: true,
     alpha: true,
   });
@@ -40,11 +51,9 @@ export async function renderModel(container, config) {
     Math.min(window.devicePixelRatio, 2)
   );
 
-  renderer.setSize(width, height);
+  renderer.setSize(width, height, false);
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  container.appendChild(renderer.domElement);
 
   // Lighting
 
@@ -158,7 +167,7 @@ export async function renderModel(container, config) {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
 
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
   });
 
   observer.observe(container);
@@ -200,7 +209,7 @@ export async function renderModel(container, config) {
       });
 
       renderer.dispose();
-      renderer.domElement.remove();
+      canvas.element.remove();
     },
   };
 }
