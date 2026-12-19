@@ -25,9 +25,6 @@
     ".": {
       "import": "./src/index.js",
       "types": "./src/index.d.ts"
-    },
-    "./rehype": {
-      "import": "./src/rehype.js"
     }
   },
   "license": "MIT",

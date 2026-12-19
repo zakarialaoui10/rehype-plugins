@@ -33,9 +33,6 @@
     "./astro": {
       "import": "./src/astro.js"
     },
-    "./rehype": {
-      "import": "./src/rehype.js"
-    },
     "./style": {
       "import": "./src/style.css"
     }
