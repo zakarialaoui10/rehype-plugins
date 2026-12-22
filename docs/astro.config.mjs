@@ -12,10 +12,10 @@ import rehypeThree from 'rehype-three';
 import rehypeThreeAstro from 'rehype-three/astro';
 import rehypeYoutube from 'rehype-youtube';
 import rehypeYoutubeAstro from 'rehype-youtube/astro';
-import rehypeLottieAstro from 'rehype-lottie/astro';
+import rehypeLottieAstro from 'rehype-lottie/client-integration/astro';
 
 import vercel from '@astrojs/vercel';
-import starlightThemeMdbook from 'starlight-theme-mdbook';
+// import starlightThemeMdbook from 'starlight-theme-mdbook';
 
 import starlightLlmsTxt from 'starlight-llms-txt'
 import starlightPageActions from 'starlight-page-actions'

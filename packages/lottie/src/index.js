@@ -1,10 +1,7 @@
+
 import { visit, SKIP } from "unist-util-visit";
 import { toString } from "hast-util-to-string";
-import {
-    isLottieAnimation,
-    validateUrl,
-    parseAnimationSource,
-} from "./utils.js";
+import { validateUrl, parseAnimationSource } from "./utils.js";
 
 const DEFAULT_STYLE = {
     width: "100%",
@@ -36,22 +33,20 @@ const rehypeLottie = ({ useCdn = true } = {}) => {
             const source = toString(code).trim();
 
             if (!source) {
-                throw new TypeError("rehype-lottie expects animation data or a JSON URL.");
+                throw new TypeError(
+                    "rehype-lottie expects a JSON URL.",
+                );
             }
 
             const input = parseAnimationSource(source);
 
-            const animation = input.data ?? input.animation;
-
-            if (animation !== undefined) {
-                if (!isLottieAnimation(animation)) {
-                    throw new TypeError("rehype-lottie expects a valid Lottie animation object.");
-                }
-            } else if (input.url) {
-                validateUrl(input.url);
-            } else {
-                throw new TypeError("rehype-lottie expects a JSON URL or animation data.");
+            if (!input.url) {
+                throw new TypeError(
+                    "rehype-lottie expects a JSON URL.",
+                );
             }
+
+            validateUrl(input.url);
 
             const config = {
                 controls: input.controls ?? false,
@@ -60,11 +55,15 @@ const rehypeLottie = ({ useCdn = true } = {}) => {
             };
 
             if (typeof config.controls !== "boolean") {
-                throw new TypeError("rehype-lottie: controls must be a boolean.");
+                throw new TypeError(
+                    "rehype-lottie: controls must be a boolean.",
+                );
             }
 
             if (typeof config.loop !== "boolean") {
-                throw new TypeError("rehype-lottie: loop must be a boolean.");
+                throw new TypeError(
+                    "rehype-lottie: loop must be a boolean.",
+                );
             }
 
             if (!["normal", "reverse", "bounce"].includes(config.mode)) {
@@ -75,9 +74,13 @@ const rehypeLottie = ({ useCdn = true } = {}) => {
 
             if (
                 input.style !== undefined &&
-                (!input.style || typeof input.style !== "object" || Array.isArray(input.style))
+                (!input.style ||
+                    typeof input.style !== "object" ||
+                    Array.isArray(input.style))
             ) {
-                throw new TypeError("rehype-lottie: style must be an object.");
+                throw new TypeError(
+                    "rehype-lottie: style must be an object.",
+                );
             }
 
             const style = {
@@ -88,17 +91,15 @@ const rehypeLottie = ({ useCdn = true } = {}) => {
             const properties = {
                 dataLottie: "",
                 dataLottieConfig: JSON.stringify(config),
+                dataLottieUrl: input.url,
                 className: ["rehype-lottie"],
                 style: Object.entries(style)
-                    .map(([key, value]) => `${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${value}`)
+                    .map(
+                        ([key, value]) =>
+                            `${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${value}`,
+                    )
                     .join("; "),
             };
-
-            if (animation !== undefined) {
-                properties.dataLottieAnimation = JSON.stringify(animation);
-            } else {
-                properties.dataLottieUrl = input.url;
-            }
 
             hasLottie = true;
 

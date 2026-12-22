@@ -1,3 +1,4 @@
+
 ---
 title: Lottie
 description: Embed Lottie animations in Markdown with rehype-lottie.
@@ -6,7 +7,7 @@ description: Embed Lottie animations in Markdown with rehype-lottie.
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { PackageManagers } from 'starlight-package-managers';
 
-`rehype-lottie` renders Lottie animations from a JSON file URL or inline animation data.
+`rehype-lottie` lets you embed Lottie animations in Markdown using JSON file URLs. It transforms fenced `lottie` code blocks into animation containers and initializes them in the browser.
 
 ## Install
 
@@ -88,9 +89,9 @@ const processor = unified()
 
 ## Runtime options
 
-`useCdn` defaults to `true`, loading the Lottie browser client from `esm.sh` when an animation is present.
+`useCdn` defaults to `true`. When a Lottie animation is detected, the plugin automatically loads its browser client from `esm.sh`.
 
-To bundle the client locally, set `useCdn` to `false`. In Astro, add the integration:
+To bundle the client locally, set `useCdn` to `false`. In Astro, use the integration:
 
 ```js
 import { defineConfig } from 'astro/config';
@@ -107,9 +108,15 @@ export default defineConfig({
 
 For other bundlers, import `rehype-lottie/client` from your browser entry point.
 
-## JSON file URL
+## Usage
 
-The recommended approach is to reference an external or locally hosted Lottie JSON file using the `url` property.
+Use a fenced code block with the `lottie` language identifier to embed an animation.
+
+The configuration must be a YAML object containing a `url` property. Only absolute HTTP(S) URLs are supported.
+
+### Basic example
+
+**Markdown**
 
 ````md
 ```lottie
@@ -117,39 +124,133 @@ url: https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
 ```
 ````
 
-```lottie
-url: "https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json"
+**Rendered HTML**
+
+```html
+<div
+    data-lottie=""
+    data-lottie-config='{"controls":false,"loop":true,"mode":"normal"}'
+    data-lottie-url="https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json"
+    class="rehype-lottie"
+    style="width: 100%; height: 300px; position: relative; overflow: hidden;"
+></div>
 ```
 
-Relative paths and absolute HTTP(S) URLs are supported. For cross-origin URLs, the host must allow browser access through CORS.
+**Result**
 
-Using a URL is generally preferable because it keeps animation data separate from your Markdown content, makes files easier to maintain and reuse, and avoids embedding large JSON objects directly in documents.
+The browser client fetches the JSON animation and renders it inside the container using `lottie-web`.
 
-## Inline animation data
+### Animation options
 
-Alternatively, you can provide the animation JSON directly using the `data` property:
+You can customize playback behavior and container styling alongside the URL.
+
+**Markdown**
 
 ````md
 ```lottie
-data: {
-    "v": "5.12.2",
-    "fr": 30,
-    "ip": 0,
-    "op": 60,
-    "w": 100,
-    "h": 100,
-    "nm": "Loader",
-    "ddd": 0,
-    "assets": [],
-    "layers": []
-}
+url: https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
+loop: true
+controls: true
+mode: normal
+style:
+    width: 100%
+    height: 300px
 ```
 ````
 
-The animation object must include the following properties:
+**Rendered HTML**
 
-- `v`: Lottie format version.
-- `fr`: Frame rate.
-- `ip`: Initial frame.
-- `op`: Final frame.
-- `layers`: Animation layers.
+```html
+<div
+    data-lottie=""
+    data-lottie-config='{"controls":true,"loop":true,"mode":"normal"}'
+    data-lottie-url="https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json"
+    class="rehype-lottie"
+    style="width: 100%; height: 300px; position: relative; overflow: hidden;"
+></div>
+```
+
+**Result**
+
+The animation is rendered with playback controls.
+
+## Configuration reference
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `url` | `string` | Required | URL of the Lottie JSON animation. |
+| `loop` | `boolean` | `true` | Repeat the animation. |
+| `controls` | `boolean` | `false` | Display playback controls. |
+| `mode` | `string` | `normal` | Playback mode. |
+| `style` | `object` | `{}` | Custom container styles. |
+
+### Playback modes
+
+The `mode` option supports three values:
+
+- `normal`: Plays the animation forward.
+- `reverse`: Plays the animation backward.
+- `bounce`: Alternates between forward and reverse playback when looping is enabled.
+
+For example:
+
+```lottie
+url: https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
+mode: reverse
+```
+
+### Playback controls
+
+Set `controls` to `true` to display playback controls.
+
+```lottie
+url: https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
+controls: true
+```
+
+The player provides three controls:
+
+- **Play:** Resume animation playback.
+- **Pause:** Pause the animation.
+- **Restart:** Restart playback from the beginning or end, depending on the playback direction.
+
+### Looping
+
+Animations loop by default. Set `loop` to `false` to play the animation only once.
+
+```lottie
+url: https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
+loop: false
+```
+
+### Container styling
+
+The animation container uses the following default styles:
+
+```css
+width: 100%;
+height: 300px;
+position: relative;
+overflow: hidden;
+```
+
+You can override these styles using the `style` property.
+
+For example:
+
+```lottie
+url: https://assets3.lottiefiles.com/packages/lf20_UJNc2t.json
+style:
+    width: 400px
+    height: 250px
+    backgroundColor: "#f5f5f5"
+```
+
+## URL requirements
+
+- The `url` property is mandatory.
+- Only absolute HTTP and HTTPS URLs are accepted.
+- Relative paths are not supported.
+- Plain URLs without the `url` property are not supported.
+- The URL must point to a valid Lottie JSON animation.
+- Cross-origin animation URLs must allow browser access through CORS.
