@@ -1,28 +1,6 @@
+
 import { tags } from "ziko/dom";
-import lottie from "lottie-web";
-import { isLottieAnimation } from "./utils.js";
-
-const readAnimation = async (container) => {
-    const serializedAnimation = container.dataset.lottieAnimation;
-
-    if (serializedAnimation) {
-        return JSON.parse(serializedAnimation);
-    }
-
-    const url = container.dataset.lottieUrl;
-
-    if (!url) {
-        throw new Error("rehype-lottie container has no animation data or URL.");
-    }
-
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error(`Failed to load Lottie animation from ${url}: ${response.status}`);
-    }
-
-    return response.json();
-};
+import { LottiePlayer } from "@zikojs/lottie";
 
 const showError = (container, error) => {
     const message = error instanceof Error ? error.message : String(error);
@@ -32,101 +10,46 @@ const showError = (container, error) => {
         `Unable to render Lottie animation: ${message}`,
     );
 
-    container.replaceChildren(alert.dom);
+    container.replaceChildren(alert.element);
 };
 
-const createControls = (animation, container) => {
-    const playButton = tags.button(
-        { type: "button", "aria-label": "Play animation" },
-        "Play",
-    );
+const mountLottie = (container) => {
+    const url = container.dataset.lottieUrl;
 
-    const pauseButton = tags.button(
-        { type: "button", "aria-label": "Pause animation" },
-        "Pause",
-    );
-
-    const restartButton = tags.button(
-        { type: "button", "aria-label": "Restart animation" },
-        "Restart",
-    );
-
-    const controls = tags.div(
-        { class: "rehype-lottie-controls" },
-        playButton,
-        pauseButton,
-        restartButton,
-    );
-
-    playButton.dom.addEventListener("click", () => animation.play());
-    pauseButton.dom.addEventListener("click", () => animation.pause());
-    restartButton.dom.addEventListener("click", () => {
-        animation.goToAndPlay(
-            animation.playDirection === -1 ? animation.totalFrames - 1 : 0,
-            true,
-        );
-    });
-
-    container.append(controls.dom);
-};
-
-const mountLottie = async (container) => {
-    const animationData = await readAnimation(container);
-
-    if (!isLottieAnimation(animationData)) {
-        throw new TypeError("The loaded JSON is not a valid Lottie animation.");
+    if (!url) {
+        throw new Error("rehype-lottie container has no animation URL.");
     }
 
     const config = JSON.parse(container.dataset.lottieConfig || "{}");
 
-    const { controls = false, loop = true, mode = "normal" } = config;
+    const {
+        controls = false,
+        loop = true,
+        mode = "normal",
+        style = {},
+        autoplay = true
+    } = config;
 
-    const animation = lottie.loadAnimation({
-        container,
-        renderer: "svg",
-        loop: mode === "bounce" ? false : loop,
-        autoplay: false,
-        animationData,
+    const player = LottiePlayer({
+        src: url,
+        width: "100%",
+        height: "100%",
     });
 
-    let direction = mode === "reverse" ? -1 : 1;
-
-    animation.addEventListener("DOMLoaded", () => {
-        animation.setDirection(direction);
-
-        if (mode === "reverse") {
-            animation.goToAndPlay(animation.totalFrames - 1, true);
-        } else {
-            animation.play();
-        }
-
-        if (controls) {
-            createControls(animation, container);
-        }
-    });
-
-    if (mode === "bounce") {
-        animation.addEventListener("complete", () => {
-            if (!loop) return;
-
-            direction *= -1;
-            animation.setDirection(direction);
-
-            animation.goToAndPlay(
-                direction === -1 ? animation.totalFrames - 1 : 0,
-                true,
-            );
+    player
+        .useControls(controls)
+        .useLoop(loop)
+        .setMode(mode)
+        .style({
+            width: "100%",
+            height: "100%",
+            ...style,
         });
-    }
+    player.element.autoplay = autoplay;
 
-    animation.addEventListener("data_failed", () => {
-        const error = new Error("Lottie could not load the animation data.");
+    container.replaceChildren(player.element);
 
-        showError(container, error);
-        console.error("rehype-lottie failed to render an animation.", error);
-    });
-
-    return animation;
+    return player;
 };
 
 const initLottieAnimations = () => {
@@ -135,19 +58,23 @@ const initLottieAnimations = () => {
 
         container.dataset.loading = "true";
 
-        mountLottie(container)
-            .then((animation) => {
-                container.dataset.rendered = "true";
-                delete container.dataset.loading;
+        try {
+            const player = mountLottie(container);
 
-                container._lottieAnimation = animation;
-            })
-            .catch((error) => {
-                delete container.dataset.loading;
+            container.dataset.rendered = "true";
+            delete container.dataset.loading;
 
-                showError(container, error);
-                console.error("rehype-lottie failed to render an animation.", error);
-            });
+            container._lottiePlayer = player;
+        } catch (error) {
+            delete container.dataset.loading;
+
+            showError(container, error);
+
+            console.error(
+                "rehype-lottie failed to render an animation.",
+                error,
+            );
+        }
     });
 };
 

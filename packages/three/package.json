@@ -30,9 +30,6 @@
     "./client": {
       "import": "./src/client.js"
     },
-    "./rehype": {
-      "import": "./src/rehype.js"
-    },
     "./astro": {
       "import": "./src/astro.js"
     }

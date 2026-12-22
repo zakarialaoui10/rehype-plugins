@@ -9,6 +9,8 @@ import rehypeThree from 'rehype-three';
 import rehypeThreeAstro from 'rehype-three/astro';
 import rehypeYoutube from 'rehype-youtube';
 import rehypeYoutubeAstro from 'rehype-youtube/astro';
+import rehype3DModel from 'rehype-3d-model'
+import rehype3DModelAstro from 'rehype-3d-model/client-integration/astro'
 
 // https://astro.build/config
 export default defineConfig({
@@ -22,12 +24,20 @@ export default defineConfig({
 			[rehypeYoutube, { useCdn: false }],
 			// [rehypeMindElixir, { useCdn: true }],
 			// rehypeGlimpse,
+			[rehype3DModel, {
+				defaults: {
+				height: 450,
+				controls: true,
+				autoRotate: false,
+				},
+			}],
 		],
 		}),
 	},
 	integrations: [
 		rehypeThreeAstro,
 		rehypeYoutubeAstro,
+		rehype3DModelAstro,
 		starlight({
 			title: 'My Docs',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
@@ -51,3 +61,6 @@ export default defineConfig({
 		}),
 	],
 });
+
+
+// import 'rehype-3d-model/client';
