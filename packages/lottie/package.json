@@ -29,8 +29,8 @@
     "./client": {
       "import": "./src/client.js"
     },
-    "./astro": {
-      "import": "./src/astro.js"
+    "./client-integration/*": {
+      "import": "./src/client-integration/*.js"
     }
   },
   "license": "MIT",
@@ -38,8 +38,8 @@
   "type": "module",
   "dependencies": {
     "@types/hast": "^3.0.4",
+    "@zikojs/lottie": "^0.1.1",
     "hast-util-to-string": "catalog:",
-    "lottie-web": "^5.13.0",
     "unist-util-visit": "catalog:",
     "ziko": "catalog:"
   },

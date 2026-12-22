@@ -36,8 +36,8 @@
     "./client": {
       "import": "./src/client.js"
     },
-    "./astro": {
-      "import": "./src/astro.js"
+    "./client-integration/*": {
+      "import": "./src/client-integration/*.js"
     }
   },
   "license": "MIT",
