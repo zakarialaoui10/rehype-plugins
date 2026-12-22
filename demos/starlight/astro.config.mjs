@@ -10,7 +10,7 @@ import rehypeThreeAstro from 'rehype-three/astro';
 import rehypeYoutube from 'rehype-youtube';
 import rehypeYoutubeAstro from 'rehype-youtube/astro';
 import rehype3DModel from 'rehype-3d-model'
-import rehype3DModelAstro from 'rehype-3d-model/astro'
+import rehype3DModelAstro from 'rehype-3d-model/client-integration/astro'
 
 // https://astro.build/config
 export default defineConfig({

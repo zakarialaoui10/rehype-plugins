@@ -1,0 +1,168 @@
+
+---
+title: 3D Model
+description: Embed interactive 3D models in Markdown using rehype-3d-model.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { PackageManagers } from 'starlight-package-managers';
+
+`rehype-3d-model` lets you embed 3D models directly into Markdown using a simple YAML configuration.
+
+It transforms fenced `3d-model` code blocks into HTML elements containing the model configuration, ready for rendering by the client-side viewer.
+
+## Installation
+
+<PackageManagers pkg="rehype-3d-model" />
+
+## Configuration
+
+Add `rehype3DModel` to your Markdown or MDX processing pipeline.
+
+<Tabs>
+  <TabItem label="Astro">
+    ```js
+    // astro.config.mjs
+    import { defineConfig } from 'astro/config';
+    import rehype3DModel from 'rehype-3d-model';
+
+    export default defineConfig({
+      markdown: {
+        rehypePlugins: [
+          rehype3DModel,
+        ],
+      },
+    });
+    ```
+  </TabItem>
+  <TabItem label="Next.js">
+    ```js
+    // next.config.js
+    import rehype3DModel from 'rehype-3d-model';
+
+    const nextConfig = {
+      pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'md', 'mdx'],
+    };
+
+    export default nextConfig;
+    ```
+
+    Configure `rehype3DModel` in your MDX processing pipeline.
+  </TabItem>
+  <TabItem label="Unified">
+    ```js
+    import { unified } from 'unified';
+    import remarkParse from 'remark-parse';
+    import remarkRehype from 'remark-rehype';
+    import rehype3DModel from 'rehype-3d-model';
+
+    const processor = unified()
+      .use(remarkParse)
+      .use(remarkRehype)
+      .use(rehype3DModel);
+    ```
+  </TabItem>
+</Tabs>
+
+## Usage
+
+Create a fenced code block with the `3d-model` language identifier.
+
+The configuration uses YAML.
+
+````md
+```3d-model
+format: gltf
+src: https://threejs.org/manual/examples/resources/models/cartoon_lowpoly_small_city_free_pack/scene.gltf
+height: 500
+controls: true
+autoRotate: true
+```
+````
+
+```3d-model
+format: gltf
+src: https://threejs.org/manual/examples/resources/models/cartoon_lowpoly_small_city_free_pack/scene.gltf
+height: 500
+controls: true
+autoRotate: true
+```
+
+
+### Configuration options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `format` | `string` | Model format. |
+| `src` | `string` | URL of the 3D model. |
+| `height` | `number` | Height of the viewer. |
+| `controls` | `boolean` | Enables viewer controls. |
+| `autoRotate` | `boolean` | Enables automatic model rotation. |
+
+The example above uses a GLTF model hosted by Three.js.
+
+## Examples
+
+### GLTF model
+
+````md
+```3d-model
+format: gltf
+src: https://threejs.org/manual/examples/resources/models/cartoon_lowpoly_small_city_free_pack/scene.gltf
+height: 500
+controls: true
+autoRotate: true
+```
+````
+
+### Viewer without autoRotate
+
+````md
+```3d-model
+format: gltf
+src: https://threejs.org/manual/examples/resources/models/cartoon_lowpoly_small_city_free_pack/scene.gltf
+height: 400
+controls: false
+autoRotate: false
+```
+````
+
+```3d-model
+format: gltf
+src: https://threejs.org/manual/examples/resources/models/cartoon_lowpoly_small_city_free_pack/scene.gltf
+height: 400
+controls: true
+autoRotate: false
+```
+
+## How it works
+
+`rehype-3d-model` searches the HTML syntax tree for fenced code blocks with the `language-3d-model` class.
+
+When it finds one, it:
+
+1. Extracts the YAML configuration.
+2. Parses and validates the configuration.
+3. Creates a `div` with the `rehype-3d-model` class.
+4. Serializes the model configuration into the `data-model` attribute.
+5. Replaces the original code block with the generated element.
+
+The resulting HTML has this general structure:
+
+```html
+<div
+  class="rehype-3d-model"
+  data-rehype-3d-model
+  data-model='{"format":"gltf","src":"https://example.com/model.gltf","height":500,"controls":true,"autoRotate":true}'
+></div>
+```
+
+This element acts as the mounting point for the 3D model viewer.
+
+## Important notes
+
+- Use a valid YAML configuration.
+- Provide a model URL accessible by the browser.
+- The model host must permit cross-origin requests when the model is hosted on another domain.
+- Make sure the selected format matches the model file.
+- The viewer requires its client-side rendering runtime to be loaded.

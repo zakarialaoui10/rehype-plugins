@@ -13,6 +13,8 @@ import rehypeThreeAstro from 'rehype-three/astro';
 import rehypeYoutube from 'rehype-youtube';
 import rehypeYoutubeAstro from 'rehype-youtube/astro';
 import rehypeLottieAstro from 'rehype-lottie/client-integration/astro';
+import rehype3DModel from 'rehype-3d-model'
+import rehype3DModelAstro from 'rehype-3d-model/client-integration/astro'
 
 import vercel from '@astrojs/vercel';
 // import starlightThemeMdbook from 'starlight-theme-mdbook';
@@ -36,6 +38,7 @@ export default defineConfig({
         rehypePdf,
         [rehypeThree, { useCdn: false }],
         [rehypeYoutube, { useCdn: false }],
+        [rehype3DModel, { useCdn: false}]
       ],
     }),
   },
@@ -119,6 +122,7 @@ export default defineConfig({
   rehypeThreeAstro, 
   rehypeYoutubeAstro,
   rehypeLottieAstro,
+  rehype3DModelAstro,
   {
             name: 'rehype-clients',
             hooks: {
