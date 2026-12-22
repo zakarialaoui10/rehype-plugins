@@ -15,7 +15,7 @@ import rehypeYoutubeAstro from 'rehype-youtube/astro';
 import rehypeLottieAstro from 'rehype-lottie/client-integration/astro';
 import rehype3DModel from 'rehype-3d-model'
 import rehype3DModelAstro from 'rehype-3d-model/client-integration/astro'
-
+ 
 import vercel from '@astrojs/vercel';
 // import starlightThemeMdbook from 'starlight-theme-mdbook';
 
